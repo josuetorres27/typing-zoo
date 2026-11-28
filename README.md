@@ -1,4 +1,4 @@
-# Mecanografíate
+# Typing Zoo
 
 [![Language](https://img.shields.io/badge/Language-TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![UI](https://img.shields.io/badge/UI-React%2018-61dafb?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
@@ -73,7 +73,7 @@ Six companions: the Turtle (starter), the Toucan, the Kangaroo, the Penguin and 
 ## Project Structure
 
 ```text
-mecanografiate/
+typing-zoo/
 ├── index.html
 ├── src/
 │   ├── main.tsx                 # Entry point
