@@ -191,8 +191,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       <div className="dino-center-stage">
         {/* Stacked Blocky Pixel-Cased Title (Inspired by "DINO / GAME" reference!) */}
         <h1 id="dino-stacked-logo" className="dino-stacked-title">
-          <span className="dino-word-top">MECANO</span>
-          <span className="dino-word-bottom">GRAFÍATE</span>
+          <span className="dino-word-top">TYPING</span>
+          <span className="dino-word-bottom">ZOO</span>
         </h1>
 
         {/* Tactile Pixel Home-Row Keycaps + Physical Distribution Selector */}

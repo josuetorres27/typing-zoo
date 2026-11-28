@@ -11,7 +11,8 @@ import { LESSONS } from '../data/curriculum';
 import { ANIMALS } from '../data/animals';
 import { resolveInitialLanguage } from '../i18n';
 
-const STORAGE_KEY = 'mecanografiate_profile_v1';
+const STORAGE_KEY = 'typingzoo_profile_v1';
+const LEGACY_STORAGE_KEY = 'mecanografiate_profile_v1';
 
 export interface RankInfo {
   level: number;
@@ -114,7 +115,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     id: 'grand-champion',
     icon: '🦁',
-    title: { es: 'Rey del Zoo Mecanografíate', en: 'King of the Zoo' },
+    title: { es: 'Rey del Typing Zoo', en: 'King of the Zoo' },
     description: { es: 'Supera los 4 hábitats y desbloquea al León Dorado', en: 'Clear all 4 habitats and unlock the Golden Lion' },
   },
 ];
@@ -253,7 +254,7 @@ export function createDefaultProfile(): UserProfileState {
 export function loadProfile(): UserProfileState {
   if (typeof window === 'undefined') return createDefaultProfile();
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_STORAGE_KEY);
     const defaults = createDefaultProfile();
     if (!raw) return defaults;
     const parsed = JSON.parse(raw) as Partial<UserProfileState>;

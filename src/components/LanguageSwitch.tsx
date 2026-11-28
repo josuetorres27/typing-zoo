@@ -9,7 +9,7 @@ interface LanguageSwitchProps {
 }
 
 /**
- * Clean, unified segmented language pill matching Mecanografíate's rounded card/button design system.
+ * Clean, unified segmented language pill matching Typing Zoo's rounded card/button design system.
  * Keeps full portfolio i18n functionality while blending seamlessly into the app's visual aesthetic.
  */
 export const LanguageSwitch: React.FC<LanguageSwitchProps> = ({ lang, onChange }) => {

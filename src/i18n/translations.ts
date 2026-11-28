@@ -171,8 +171,8 @@ export interface TranslationDictionary {
 
 export const I18N: Record<Language, TranslationDictionary> = {
   en: {
-    page_title: 'Mecanografíate — Zoo Habitats Touch Typing',
-    brand_name: 'Mecanografíate',
+    page_title: 'Typing Zoo — Zoo Habitats Touch Typing',
+    brand_name: 'Typing Zoo',
 
     nav_map: 'Habitat Map',
     nav_practice: 'Practice',
@@ -329,8 +329,8 @@ export const I18N: Record<Language, TranslationDictionary> = {
   },
 
   es: {
-    page_title: 'Mecanografíate — Mecanografía en Hábitats del Zoo',
-    brand_name: 'Mecanografíate',
+    page_title: 'Typing Zoo — Mecanografía en Hábitats del Zoo',
+    brand_name: 'Typing Zoo',
 
     nav_map: 'Mapa del Zoo',
     nav_practice: 'Practicar teclado',

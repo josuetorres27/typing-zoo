@@ -4,7 +4,8 @@ import { I18N, TranslationDictionary } from './translations';
 // Mirrors C:\Users\josue\Documents\GitHub\portfolio\src\i18n\index.js + BaseLayout.astro URL/localStorage logic
 export const LANGUAGES: Language[] = ['en', 'es'];
 export const DEFAULT_LANGUAGE: Language = 'es';
-export const LANG_STORAGE_KEY = 'mecanografiate_lang';
+export const LANG_STORAGE_KEY = 'typingzoo_lang';
+const LEGACY_LANG_STORAGE_KEY = 'mecanografiate_lang';
 
 export function getLanguage(locale?: string | null): Language {
   if (locale === 'en') return 'en';
@@ -20,7 +21,7 @@ export function resolveInitialLanguage(fallback?: Language): Language {
     window.localStorage.setItem(LANG_STORAGE_KEY, urlLang);
     return urlLang;
   }
-  const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+  const saved = window.localStorage.getItem(LANG_STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_LANG_STORAGE_KEY);
   if (saved === 'en' || saved === 'es') {
     return saved;
   }
