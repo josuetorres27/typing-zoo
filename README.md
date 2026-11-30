@@ -5,6 +5,8 @@
 [![Vite](https://img.shields.io/badge/Build-Vite-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
 [![Audio](https://img.shields.io/badge/Audio-Web%20Audio%20API-orange?style=flat-square)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
 [![i18n](https://img.shields.io/badge/i18n-ES%20%7C%20EN-purple?style=flat-square)](#languages-and-keyboard-layouts)
+[![CI](https://img.shields.io/github/actions/workflow/status/josuetorres27/typing-zoo/ci.yml?style=flat-square&logo=githubactions&logoColor=white&label=CI)](https://github.com/josuetorres27/typing-zoo/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/Tests-65%20Passing-success?style=flat-square&logo=vitest&logoColor=white)](#test)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](https://opensource.org/licenses/MIT)
 
 A gamified touch typing game where the student travels across a zoo map, one habitat at a time, learning the keyboard row by row. Every stage teaches a few new keys, and clearing a habitat unlocks a new animal companion.
@@ -74,6 +76,7 @@ Six companions: the Turtle (starter), the Toucan, the Kangaroo, the Penguin and 
 
 ```text
 typing-zoo/
+├── .github/workflows/ci.yml     # Tests, type check and build on every push and pull request
 ├── index.html
 ├── src/
 │   ├── main.tsx                 # Entry point
@@ -94,19 +97,23 @@ typing-zoo/
 │   │   └── LanguageSwitch.tsx
 │   ├── data/
 │   │   ├── curriculum.ts        # Habitats, stages and exercises (ES/EN)
+│   │   ├── data.test.ts         # Curriculum, keyboard, animal and translation checks
 │   │   ├── tutorials.ts
 │   │   ├── keyboards.ts         # ES-LATAM, ES-Spain and EN-US layouts
 │   │   └── animals.ts
 │   ├── utils/
 │   │   ├── gamification.ts      # Stars, XP, ranks, achievements, saved profile
+│   │   ├── gamification.test.ts
 │   │   ├── adaptive.ts          # Weak key analysis, Smart Drill, free practice
+│   │   ├── adaptive.test.ts
 │   │   └── sound.ts             # Web Audio key sounds
 │   └── i18n/
 │       ├── index.ts
 │       └── translations.ts
+├── firebase.json                # Firebase Hosting config for dist/ (no project linked yet)
 ├── package.json
 ├── tsconfig.json
-└── vite.config.ts
+└── vite.config.ts             # Vite build and Vitest settings
 ```
 
 ---
@@ -115,7 +122,7 @@ typing-zoo/
 
 ### Prerequisites
 
-- **Node.js** 18 or newer and **npm**.
+- **Node.js** 18 or newer and **npm** (CI uses Node.js 22).
 
 ### Install
 
@@ -139,6 +146,17 @@ Type check with TypeScript and build the production files into `dist/`:
 npm run build
 npm run preview
 ```
+
+### Test
+
+Run the 65 unit tests once, or keep them running while you edit:
+
+```bash
+npm test
+npm run test:watch
+```
+
+They cover the game logic in `src/utils` (ranks, stage grading, achievements, the saved profile and the adaptive drills) and the data in `src/data` (curriculum, keyboard layouts, animals and translations). GitHub Actions runs them, together with the type check and the build, on every push and pull request.
 
 ---
 
