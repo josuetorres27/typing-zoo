@@ -5,6 +5,7 @@ import {
   Download,
   Eraser,
   FlipHorizontal2,
+  Gamepad2,
   Grid3x3,
   Moon,
   PaintBucket,
@@ -21,9 +22,8 @@ import {
 } from 'lucide-react';
 import { Language } from '../types';
 import { ANIMALS } from '../data/animals';
-import { SPRITE_DRAFTS } from '../data/spriteDrafts';
 import { resolveInitialLanguage } from '../i18n';
-import { loadProfile } from '../utils/gamification';
+import { loadProfile, saveProfile } from '../utils/gamification';
 import {
   EMPTY,
   EditableSprite,
@@ -43,12 +43,13 @@ import {
   toSourceCode,
   usedKeys,
 } from '../utils/spriteEditor';
+import { SPRITE_SOURCES } from '../utils/spriteSource';
 import { PIXEL_GRIDS } from './AnimalSprite';
 import { ICONS, PixelArt, PixelGrid, SCENERY, ZOO_COLORS } from './PixelArt';
 import './SpriteEditor.css';
 
 type Tool = 'pencil' | 'eraser' | 'fill' | 'picker';
-type Group = 'animals' | 'drafts' | 'mine' | 'scenery' | 'icons';
+type Group = 'animals' | 'mine' | 'scenery' | 'icons';
 
 interface LibraryItem {
   id: string;
@@ -71,21 +72,14 @@ function fitZoom(cells: string[][]): number {
 
 const QUICK_COLORS =['#2b2b2b', '#fbfbf7', '#f4c430', ...new Set(Object.values(ZOO_COLORS))];
 
-const DRAFT_NAMES: Record<string, Record<Language, string>> = {
-  cheetah: { es: 'Guepardo', en: 'Cheetah' },
-  zebra: { es: 'Cebra', en: 'Zebra' },
-  crocodile: { es: 'Cocodrilo', en: 'Crocodile' },
-  bear: { es: 'Oso', en: 'Bear' },
-  hippo: { es: 'Hipopótamo', en: 'Hippo' },
-};
-
 const STRINGS = {
   es: {
     title: 'Editor de sprites',
+    pandaUnlocked: '¡Desbloqueaste al Panda por abrir el taller de sprites!',
     back: 'Volver al zoo',
     theme: 'Cambiar tema',
     library: 'Biblioteca',
-    groups: { animals: 'Personajes', drafts: 'Bocetos', mine: 'Mis sprites', scenery: 'Escenografía', icons: 'Íconos' },
+    groups: { animals: 'Personajes', mine: 'Mis sprites', scenery: 'Escenografía', icons: 'Íconos' },
     newSprite: 'Nuevo',
     noneSaved: 'Todavía no guardaste ninguno.',
     name: 'Nombre',
@@ -118,6 +112,11 @@ const STRINGS = {
     exportTitle: 'Código para el juego',
     exportHint: 'Pégalo en PIXEL_GRIDS, SCENERY o ICONS, o mándamelo tal cual.',
     copy: 'Copiar código',
+    saveGame: 'Guardar en el juego',
+    saveGameHint: 'Sobrescribe el sprite original en el código. Solo funciona con npm run dev.',
+    savedGame: (file: string) => `Guardado en ${file}. El juego ya lo usa.`,
+    saveGameFailed: (why: string) => `No se pudo guardar en el juego: ${why}`,
+    animalRule: `Los animales deben medir 16×16 y usar ${MAX_COLORS} colores como máximo.`,
     copied: '¡Copiado!',
     copyFailed: 'No se pudo copiar. Selecciona el texto y cópialo a mano.',
     png: 'Descargar PNG',
@@ -129,10 +128,11 @@ const STRINGS = {
   },
   en: {
     title: 'Sprite editor',
+    pandaUnlocked: 'You unlocked the Panda for opening the sprite workshop!',
     back: 'Back to the zoo',
     theme: 'Toggle theme',
     library: 'Library',
-    groups: { animals: 'Characters', drafts: 'Sketches', mine: 'My sprites', scenery: 'Scenery', icons: 'Icons' },
+    groups: { animals: 'Characters', mine: 'My sprites', scenery: 'Scenery', icons: 'Icons' },
     newSprite: 'New',
     noneSaved: 'Nothing saved yet.',
     name: 'Name',
@@ -165,6 +165,11 @@ const STRINGS = {
     exportTitle: 'Code for the game',
     exportHint: 'Paste it into PIXEL_GRIDS, SCENERY or ICONS, or send it over as is.',
     copy: 'Copy code',
+    saveGame: 'Save to the game',
+    saveGameHint: 'Overwrites the original sprite in the code. Only works with npm run dev.',
+    savedGame: (file: string) => `Saved to ${file}. The game uses it now.`,
+    saveGameFailed: (why: string) => `Could not save to the game: ${why}`,
+    animalRule: `Animals must be 16×16 and use at most ${MAX_COLORS} colors.`,
     copied: 'Copied!',
     copyFailed: 'Could not copy. Select the text and copy it by hand.',
     png: 'Download PNG',
@@ -277,6 +282,13 @@ const SpriteEditor: React.FC = () => {
     writeStore({ current: sprite, saved });
   }, [sprite, saved]);
 
+  // Opening the editor for the first time unlocks the Panda in the game
+  useEffect(() => {
+    if (profile.usedSpriteEditor) return;
+    saveProfile({ ...profile, usedSpriteEditor: true });
+    setNotice(t.pandaUnlocked);
+  }, [profile, t.pandaUnlocked]);
+
   useEffect(() => {
     if (!notice) return;
     const id = window.setTimeout(() => setNotice(''), 3500);
@@ -286,12 +298,6 @@ const SpriteEditor: React.FC = () => {
   const library = useMemo<LibraryItem[]>(
     () => [
       ...ANIMALS.map((a) => ({ id: `animals:${a.id}`, group: 'animals' as Group, name: a.name[lang], grid: PIXEL_GRIDS[a.id] })),
-      ...Object.entries(SPRITE_DRAFTS).map(([id, g]) => ({
-        id: `drafts:${id}`,
-        group: 'drafts' as Group,
-        name: DRAFT_NAMES[id]?.[lang] ?? id,
-        grid: g as PixelGrid,
-      })),
       ...Object.entries(saved).map(([id, s]) => ({ id: `mine:${id}`, group: 'mine' as Group, name: s.name, grid: toPixelGrid(s) })),
       ...Object.entries(SCENERY).map(([id, g]) => ({ id: `scenery:${id}`, group: 'scenery' as Group, name: id, grid: g as PixelGrid })),
       ...Object.entries(ICONS).map(([id, g]) => ({ id: `icons:${id}`, group: 'icons' as Group, name: id, grid: g as PixelGrid })),
@@ -489,6 +495,30 @@ const SpriteEditor: React.FC = () => {
     setNotice(t.saved);
   };
 
+  /** Dev server only: writes the sprite back into its .tsx file (see vite.config.ts) */
+  const canSaveToGame = import.meta.env.DEV && Boolean(sprite.origin);
+  const saveToGame = async () => {
+    const origin = sprite.origin;
+    if (!origin) return;
+    if (origin.group === 'animals' && (width !== 16 || height !== 16 || colorCount > MAX_COLORS)) {
+      setNotice(t.animalRule);
+      return;
+    }
+    try {
+      const res = await fetch('/__sprites/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ group: origin.group, id: origin.id, ...grid }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error ?? res.statusText);
+      setCleanSnapshot(JSON.stringify(sprite));
+      setNotice(t.savedGame(body.file ?? SPRITE_SOURCES[origin.group].file));
+    } catch (err) {
+      setNotice(t.saveGameFailed(err instanceof Error ? err.message : String(err)));
+    }
+  };
+
   const removeMine = (id: string) => {
     const s = saved[id];
     if (!s || !window.confirm(t.confirmRemove(s.name))) return;
@@ -541,7 +571,7 @@ const SpriteEditor: React.FC = () => {
     if (next.length !== height || next[0].length !== width) commit(next);
   };
 
-  const groups: Group[] = ['animals', 'drafts', 'mine', 'scenery', 'icons'];
+  const groups: Group[] = ['animals', 'mine', 'scenery', 'icons'];
   const toolButtons: { id: Tool; icon: React.ReactNode }[] = [
     { id: 'pencil', icon: <Paintbrush size={18} /> },
     { id: 'eraser', icon: <Eraser size={18} /> },
@@ -592,7 +622,11 @@ const SpriteEditor: React.FC = () => {
                         className="editor-lib-btn"
                         title={item.name}
                         onClick={() =>
-                          openSprite(item.group === 'mine' ? saved[item.id.slice(5)] : fromPixelGrid(item.name, item.grid))
+                          openSprite(
+                            item.group === 'mine'
+                              ? saved[item.id.slice(5)]
+                              : { ...fromPixelGrid(item.name, item.grid), origin: { group: item.group, id: item.id.split(':')[1] } }
+                          )
                         }
                       >
                         <Thumb grid={item.grid} />
@@ -822,6 +856,11 @@ const SpriteEditor: React.FC = () => {
             <p className="editor-muted">{t.exportHint}</p>
             <textarea id="sprite-code" className="editor-code" readOnly value={code} rows={8} spellCheck={false} />
             <div className="editor-actions">
+              {canSaveToGame && (
+                <button type="button" className="btn-blue-restart" onClick={saveToGame} title={t.saveGameHint}>
+                  <Gamepad2 size={15} /> {t.saveGame}
+                </button>
+              )}
               <button type="button" className="btn-primary-play" onClick={saveToMine}>
                 <Save size={15} /> {t.save}
               </button>
