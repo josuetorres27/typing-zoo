@@ -226,14 +226,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               [SPACE]
             </text>
 
-            {/* One landmark per habitat, drawn at the companion's pixel size (2.6 * 1.38) */}
-            <Scenery id="pine" x={440} y={161} px={3.6} />
-            <Scenery id="bush" x={488} y={161} px={3.6} />
-            <Scenery id="palm" x={565} y={161} px={3.6} />
-            <Scenery id="cactus" x={660} y={161} px={3.6} />
-            <Scenery id="cactusSmall" x={706} y={161} px={3.6} />
-            <Scenery id="rock" x={748} y={161} px={3.6} />
-            <Scenery id="igloo" x={830} y={161} px={3.6} />
+            {/* A few pieces of the zoo's worlds, drawn at the companion's pixel size (2.6 * 1.38) */}
+            <Scenery id="fence" x={440} y={161} px={3.6} />
+            <Scenery id="palm" x={515} y={161} px={3.6} />
+            <Scenery id="obelisk" x={580} y={161} px={3.6} />
+            <Scenery id="acacia" x={660} y={161} px={3.6} />
+            <Scenery id="snowPine" x={745} y={161} px={3.6} />
+            <Scenery id="reeds" x={808} y={161} px={3.6} />
+            <Scenery id="mushroom" x={858} y={161} px={3.6} />
 
             {/* Continuous Chrome-Dino 2px Ground Horizon Line + Pixel Pebbles */}
             <rect x="0" y="160" width="920" height="2.5" fill="var(--pixel-ink)" />

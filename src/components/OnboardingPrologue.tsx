@@ -776,14 +776,14 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
               <div className="zoo-unlock-preview-box">
                 <AnimalAvatarSvg
                   animal={
-                    (['turtle', 'toucan', 'kangaroo', 'penguin', 'lion', 'dino', 'owl'] as const)[
-                      tick % 7
+                    (['turtle', 'toucan', 'kangaroo', 'lion', 'owl', 'zebra', 'crocodile', 'bear', 'hippo'] as const)[
+                      tick % 9
                     ]
                   }
                   size={74}
                 />
                 <span className="unlock-pop-pill">
-                  {lang === 'es' ? '🌲 → 🌴 → 🌵 → ❄️' : '🌲 → 🌴 → 🌵 → ❄️'}
+                  {lang === 'es' ? '9 mundos, 9 animales' : '9 worlds, 9 animals'}
                 </span>
               </div>
             </div>
