@@ -1,26 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimalId, KeyboardLayoutId, Language, Lesson, LessonProgress, SessionRecord, WorldId } from '../types';
-import { FINAL_WORLD, getLessonNewKeys, getWorldLessons, LESSONS, WORLD_IDS, WORLD_INFO } from '../data/curriculum';
-import { ANIMALS, isGameFinished, isWorldCleared, isWorldUnlocked } from '../data/animals';
+import { getLessonNewKeys, getWorldLessons, LESSONS, WORLD_IDS, WORLD_INFO } from '../data/curriculum';
+import { isGameFinished, isWorldCleared, isWorldUnlocked } from '../data/animals';
 import { isLessonUnlocked } from '../utils/gamification';
 import { useTranslations } from '../i18n';
 import { AnimalAvatarSvg, AnimalMapGraphic } from './AnimalSprite';
 import { CharacterSelectorBar } from './CharacterSelectorBar';
 import { OUTLINE, PixelArt, SCENERY, Scenery, SceneryId, ZOO_COLORS } from './PixelArt';
 import { Decor, SCENE, WORLD_SCENES, stagePositions } from './worldScenes';
-import {
-  BookOpen,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Crown,
-  Flame,
-  Lock,
-  Play,
-  Sparkles,
-  Star,
-  Trophy,
-} from 'lucide-react';
+import { Lock, Play, Star } from 'lucide-react';
 
 interface OverworldMapProps {
   lang: Language;
@@ -31,12 +19,9 @@ interface OverworldMapProps {
   history: SessionRecord[];
   unlockAll: boolean;
   usedSpriteEditor: boolean;
-  coins: number;
   onSelectNode: (lessonId: string) => void;
   onSelectAnimal: (animalId: AnimalId) => void;
   onPlayLesson: (lesson: Lesson) => void;
-  onOpenLessonTutorial: (lesson: Lesson) => void;
-  onLaunchSmartDrill: () => void;
 }
 
 /** Chibi pixel landmark standing on top of each world's boss tile */
@@ -83,12 +68,9 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
   history,
   unlockAll,
   usedSpriteEditor,
-  coins,
   onSelectNode,
   onSelectAnimal,
   onPlayLesson,
-  onOpenLessonTutorial,
-  onLaunchSmartDrill,
 }) => {
   const t = useTranslations(lang);
   const selectedLesson = LESSONS.find((l) => l.id === selectedLessonId) ?? LESSONS[0];
@@ -96,11 +78,6 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
   // The secret Arctic only shows up once the game is finished
   const secretOpen = unlockAll || isGameFinished(lessonProgress);
   const visibleWorlds = WORLD_IDS.filter((w) => !WORLD_INFO[w].secret || secretOpen);
-  const visibleLessons = LESSONS.filter((l) => visibleWorlds.includes(l.world));
-
-  const totalStars = visibleLessons.reduce((sum, l) => sum + (lessonProgress[l.id]?.stars || 0), 0);
-  const maxStars = visibleLessons.length * 3;
-  const clearedStages = visibleLessons.filter((l) => lessonProgress[l.id]?.cleared).length;
 
   // The world on screen follows the selected stage, and the tabs can show any other world
   const [viewWorld, setViewWorld] = useState<WorldId>(selectedLesson.world);
@@ -147,6 +124,7 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
   }, [selectedLesson, lessonProgress, unlockAll, onSelectNode, onPlayLesson]);
 
   const selectedProgress = lessonProgress[selectedLesson.id];
+  const selectedUnlocked = isLessonUnlocked(selectedLesson, lessonProgress, unlockAll);
   const stageNewKeys = getLessonNewKeys(selectedLesson, keyboardLayout);
 
   const world = WORLD_INFO[viewWorld];
@@ -157,21 +135,9 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
   const last = positions[positions.length - 1];
   const worldOpen = isWorldUnlocked(viewWorld, lessonProgress, unlockAll);
   const worldDone = isWorldCleared(viewWorld, lessonProgress);
-  const worldIdx = visibleWorlds.indexOf(viewWorld);
-  const prevWorld = visibleWorlds[worldIdx - 1];
-  const nextWorld = visibleWorlds[worldIdx + 1];
+  const nextWorld = visibleWorlds[visibleWorlds.indexOf(viewWorld) + 1];
   const selectedPos =
     selectedLesson.world === viewWorld ? positions[worldStages.findIndex((l) => l.id === selectedLesson.id)] : null;
-
-  // What clearing this world gives you
-  const following = viewWorld < 10 ? WORLD_INFO[(viewWorld + 1) as WorldId] : null;
-  const rewardAnimal = following ? ANIMALS.find((a) => a.id === following.animal) : null;
-  const rewardLabel =
-    viewWorld === FINAL_WORLD && !secretOpen
-      ? t.map_reward_secret
-      : rewardAnimal && following && !following.secret
-      ? `${t.map_reward_next}: ${rewardAnimal.name[lang]}`
-      : t.map_reward_done;
 
   return (
     <section className="overworld-wrapper" aria-label={t.map_aria_label}>
@@ -209,62 +175,6 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
           );
         })}
       </nav>
-
-      {/* World status strip */}
-      <div className="map-hud-bar">
-        <div className="map-world-nav">
-          <button
-            type="button"
-            className="world-arrow"
-            onClick={() => prevWorld && showWorld(prevWorld)}
-            disabled={!prevWorld}
-            aria-label={t.map_prev_world}
-            title={t.map_prev_world}
-          >
-            <ChevronLeft size={18} />
-          </button>
-          <div className="map-world-pill" style={{ borderColor: world.color }}>
-            <div className="map-world-inline">
-              <span className="map-world-title">
-                {pad2(viewWorld)} · {world.name[lang]}
-              </span>
-              <span className="map-world-sub">{world.subtitle[lang]}</span>
-              <span className="world-reward-chip" style={worldDone ? { color: 'var(--zoo-green-text)' } : undefined}>
-                🎁 {rewardLabel}
-              </span>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="world-arrow"
-            onClick={() => nextWorld && showWorld(nextWorld)}
-            disabled={!nextWorld}
-            aria-label={t.map_next_world}
-            title={t.map_next_world}
-          >
-            <ChevronRight size={18} />
-          </button>
-        </div>
-
-        <div className="map-counters">
-          <div className="map-counter-chip" title={t.map_stages_cleared}>
-            <Trophy size={15} className="icon-emerald" />
-            <span>
-              {clearedStages}/{visibleLessons.length}
-            </span>
-          </div>
-          <div className="map-counter-chip" title={t.map_golden_stars}>
-            <Star size={15} className="icon-gold" fill="#ca8a04" />
-            <span>
-              {totalStars}/{maxStars}
-            </span>
-          </div>
-          <div className="map-counter-chip" title={t.map_coins_earned}>
-            <span className="coin-glyph">◆</span>
-            <span>{coins}</span>
-          </div>
-        </div>
-      </div>
 
       {/* ==================== WORLD SCENE ==================== */}
       <div className="overworld-canvas-card">
@@ -484,106 +394,39 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
           )}
         </svg>
 
-        <div className="map-legend-strip">
-          <span>
-            <i className="legend-dot std" /> {t.map_legend_clear_text}
-          </span>
-          <span>
-            <i className="legend-dot timer" /> {t.map_legend_beat_timer}
-          </span>
-          <span>
-            <i className="legend-dot boss" /> {t.map_legend_boss}
-          </span>
-          <span className="map-kb-hint">
-            <kbd>←</kbd> <kbd>→</kbd> {t.map_hint_move} • <kbd>Enter</kbd> {t.map_hint_play}
-          </span>
-        </div>
       </div>
 
-      {/* Selected Stage Inspector Card */}
+      {/* Selected stage: its name, its new keys and a play button */}
       <div className="stage-inspector-card">
         <div className="stage-inspector-left">
-          <div className="stage-badge-row">
-            <span className="stage-code-pill">
-              {t.map_stage_prefix} {selectedLesson.code}
-            </span>
-
-            {selectedLesson.stageMode === 'time-trial' && (
-              <span className="stage-mode-pill timer">
-                <Clock size={14} />
-                {t.map_goal_time_trial} {formatTime(selectedLesson.timeLimitSec)}
-              </span>
-            )}
-            {selectedLesson.stageMode === 'boss' && (
-              <span className="stage-mode-pill boss">
-                <Crown size={14} />
-                {t.map_goal_boss} ({formatTime(selectedLesson.timeLimitSec)})
-              </span>
-            )}
-            {selectedLesson.stageMode === 'standard' && (
-              <span className="stage-mode-pill standard">
-                <Flame size={14} />
-                {t.map_goal_accuracy} {selectedLesson.minAccuracy}%
-              </span>
-            )}
-          </div>
-
-          <h2 className="stage-inspector-title">{selectedLesson.title[lang]}</h2>
-
-          <div className="stage-meta-chips">
-            {stageNewKeys.length > 0 && (
-              <div className="stage-keys-group">
-                <span className="meta-label">{t.map_new_keys}</span>
-                {stageNewKeys.map((k) => (
-                  <kbd key={k} className="key-mini-cap">
-                    {k.toUpperCase()}
-                  </kbd>
-                ))}
-              </div>
-            )}
-            <div className="stage-stat-pill">
-              🎯 {selectedLesson.targetWpm} {t.map_for_two_stars}
+          <h2 className="stage-inspector-title">
+            <span className="stage-code-pill">{selectedLesson.code}</span>
+            {selectedLesson.title[lang]}
+          </h2>
+          {stageNewKeys.length > 0 && (
+            <div className="stage-keys-group">
+              <span className="meta-label">{t.map_new_keys}</span>
+              {stageNewKeys.map((k) => (
+                <kbd key={k} className="key-mini-cap">
+                  {k.toUpperCase()}
+                </kbd>
+              ))}
             </div>
-            <div className="stage-stat-pill">+{selectedLesson.xpReward} XP</div>
-            {selectedProgress?.cleared && (
-              <div className="stage-stat-pill best">
-                ★ {t.map_best_record} {selectedProgress.bestWpm} {t.metric_wpm} ({selectedProgress.bestAccuracy}%)
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="stage-inspector-actions">
-          {isLessonUnlocked(selectedLesson, lessonProgress, unlockAll) ? (
-            <div className="inspector-play-btn-row">
-              <button type="button" className="btn-primary-play" onClick={() => onPlayLesson(selectedLesson)}>
-                <Play size={17} fill="currentColor" />
-                {selectedProgress?.cleared ? t.map_btn_replay : t.map_btn_play}
-              </button>
-
-              <button type="button" className="btn-tutorial-outline" onClick={() => onOpenLessonTutorial(selectedLesson)}>
-                <BookOpen size={16} />
-                {t.map_btn_tutorial}
-              </button>
-            </div>
-          ) : (
-            <button type="button" className="btn-locked-stage" disabled>
-              <Lock size={16} />
-              {t.map_btn_locked}
-            </button>
           )}
-
-          <button type="button" className="btn-smart-secondary" onClick={onLaunchSmartDrill}>
-            <Sparkles size={15} />
-            {t.map_btn_star_island}
-          </button>
         </div>
+
+        {selectedUnlocked ? (
+          <button type="button" className="btn-primary-play" onClick={() => onPlayLesson(selectedLesson)}>
+            <Play size={17} fill="currentColor" />
+            {selectedProgress?.cleared ? t.map_btn_replay : t.map_btn_play}
+          </button>
+        ) : (
+          <button type="button" className="btn-locked-stage" disabled>
+            <Lock size={16} />
+            {t.map_btn_locked}
+          </button>
+        )}
       </div>
     </section>
   );
 };
-
-/** 90 -> "01:30", 45 -> "00:45" */
-function formatTime(sec: number): string {
-  return `${pad2(Math.floor(sec / 60))}:${pad2(sec % 60)}`;
-}

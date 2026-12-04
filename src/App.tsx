@@ -26,6 +26,7 @@ import { LanguageSwitch } from './components/LanguageSwitch';
 import { TitleScreen } from './components/TitleScreen';
 import { OnboardingPrologue } from './components/OnboardingPrologue';
 import { OverworldMap } from './components/OverworldMap';
+import { AnimalAvatarSvg } from './components/AnimalSprite';
 import { LessonTutorialView } from './components/LessonTutorialView';
 import { TypingArena } from './components/TypingArena';
 import { StatsView } from './components/StatsView';
@@ -73,7 +74,7 @@ export const App: React.FC = () => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [unlockAllSandbox, setUnlockAllSandbox] = useState(false);
   const [toastBanner, setToastBanner] = useState<{
-    icon: string;
+    animal: AnimalId;
     label: string;
     title: string;
   } | null>(null);
@@ -195,13 +196,6 @@ export const App: React.FC = () => {
     setPlayingLesson(lesson);
   }, []);
 
-  const handleLaunchSmartDrill = useCallback(() => {
-    setTutorialLesson(null);
-    setPlayingLesson(null);
-    setActiveTab('smart');
-    setScreen('hub');
-  }, []);
-
   const handleSessionComplete = useCallback(
     (
       record: SessionRecord,
@@ -307,7 +301,7 @@ export const App: React.FC = () => {
         const uiLang = prev.settings.uiLanguage;
         if (newlyUnlockedAnimal) {
           setToastBanner({
-            icon: newlyUnlockedAnimal.emoji,
+            animal: newlyUnlockedAnimal.id,
             label:
               uiLang === 'es'
                 ? '¡PERSONAJE PIXEL DESBLOQUEADO!'
@@ -319,7 +313,7 @@ export const App: React.FC = () => {
           const ach = ACHIEVEMENTS.find((a) => a.id === newAch[0]);
           if (ach) {
             setToastBanner({
-              icon: ach.icon,
+              animal: ach.animal,
               label: uiLang === 'es' ? '¡LOGRO DESBLOQUEADO!' : 'ACHIEVEMENT UNLOCKED!',
               title: ach.title[uiLang],
             });
@@ -628,12 +622,9 @@ export const App: React.FC = () => {
                 history={profile.history}
                 unlockAll={unlockAllSandbox}
                 usedSpriteEditor={Boolean(profile.usedSpriteEditor)}
-                coins={profile.coins}
                 onSelectNode={handleSelectMapNode}
                 onSelectAnimal={handleSelectAnimal}
                 onPlayLesson={(l) => launchStageOrTutorial(l, false)}
-                onOpenLessonTutorial={(l) => launchStageOrTutorial(l, true)}
-                onLaunchSmartDrill={handleLaunchSmartDrill}
               />
             ) : activeTab === 'practice' ? (
               <TypingArena
@@ -671,7 +662,9 @@ export const App: React.FC = () => {
 
       {toastBanner && (
         <div className="achievement-toast" role="status" aria-live="polite">
-          <span className="toast-icon">{toastBanner.icon}</span>
+          <span className="toast-icon">
+            <AnimalAvatarSvg animal={toastBanner.animal} size={38} />
+          </span>
           <div>
             <div className="toast-label">{toastBanner.label}</div>
             <div className="toast-title">{toastBanner.title}</div>
