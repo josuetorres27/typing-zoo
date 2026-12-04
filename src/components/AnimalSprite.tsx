@@ -2,153 +2,153 @@ import React from 'react';
 import { AnimalId } from '../types';
 
 /**
- * Authentic Chrome-Dino-style blocky pixel-art sprites (`shapeRendering="crispEdges"`).
- * Uses the monochrome pixel ink (`var(--pixel-sprite, #535353)`) paired with a single
- * restrained duotone accent per animal so every silhouette reads like classic 1-bit/2-tone pixel art!
+ * Chibi pixel-art sprites (`shapeRendering="crispEdges"`): big heads, small bodies,
+ * a dark outline and at most four colors per animal.
  *
- * Each grid is 16x16 logical pixels, scaled at 3x (`-24 -24 48 48`) so every pixel is crisp!
- * Legend in ASCII pixel maps:
- *   '#' = primary pixel silhouette (`var(--pixel-ink)`)
- *   'A' = subtle biome/character accent color
- *   'E' = eye cutout (`var(--pixel-eye, #f7f7f7)`)
- *   '.' = transparent
+ * Each grid is 16x16 logical pixels. Every letter in a row is a key of that animal's
+ * palette, and '.' is transparent. Locked animals (`monoOnly`) render as a plain
+ * silhouette in the theme's pixel ink.
  */
-const PIXEL_GRIDS: Record<AnimalId, { accent: string; rows: string[] }> = {
-  // 🦖 Authentic Chrome-Dino-inspired Pixel T-Rex!
+const OUTLINE = '#2b2b2b';
+const WHITE = '#fbfbf7';
+const YELLOW = '#f4c430';
+
+const PIXEL_GRIDS: Record<AnimalId, { palette: Record<string, string>; rows: string[] }> = {
+  // Pixel T-Rex: charcoal body with a white eye highlight
   dino: {
-    accent: '#71717a',
+    palette: { K: OUTLINE, D: '#5b5b63', W: WHITE },
     rows: [
-      '........#######.',
-      '.......##E######',
-      '.......#########',
-      '.......#########',
-      '.......#####....',
-      '.......#######..',
-      '.#....#######...',
-      '.##..#########..',
-      '.####.######.##.',
-      '..###########...',
-      '...#########....',
-      '....#######.....',
-      '.....##..##.....',
-      '.....#....#.....',
-      '.....##...##....',
-      '................',
+      '......KKKKKKKK..',
+      '.....KDDDDDDDDK.',
+      '.....KDWKDDDDDDK',
+      '.....KDKKDDDDDDK',
+      '.....KDDDDDDDDDK',
+      '.....KDDDDDKKKKK',
+      '.....KDDDDDDDK..',
+      'K....KDDDDKKK...',
+      'KK..KDDDDDKKK...',
+      'KDKKDDDDDDK.K...',
+      'KDDDDDDDDDK.....',
+      '.KDDDDDDDDK.....',
+      '..KKDDDDDK......',
+      '....KDKKDK......',
+      '....KDK.KDK.....',
+      '....KKK.KKK.....',
     ],
   },
 
-  // 🐢 Pixel Turtle (Monochrome pixel body + Forest Sage shell tiles)
+  // Turtle: teal hex shell with a white rim, green head and legs
   turtle: {
-    accent: '#16a34a',
+    palette: { K: OUTLINE, S: '#2a9d8f', G: '#5cb85c', W: WHITE },
     rows: [
       '................',
       '................',
-      '....######......',
-      '...#AAAAAA#..###',
-      '..#AA#AA#AA#####',
-      '..#AAAAAAAA##E##',
-      '.#AA#AAAA#AA####',
-      '.############...',
-      '.#AAAAAAAAAA#...',
-      '################',
-      '..###......###..',
-      '..##........##..',
-      '..###......###..',
       '................',
-      '................',
+      '...........KKKK.',
+      '....KKKKK.KGGGGK',
+      '..KKSSSSSKKGGKGK',
+      '.KSSSKKSSSKGGKGK',
+      '.KSSKSSKSSKGGGGK',
+      '.KSSKSSKSSKGGGGK',
+      '.KSSSKKSSSKKGGK.',
+      'KWWWWWWWWWWKKK..',
+      '.KKKKKKKKKKK....',
+      '..KGGK..KGGK....',
+      '..KGGK..KGGK....',
+      '..KKKK..KKKK....',
       '................',
     ],
   },
 
-  // 🦜 Pixel Toucan (Monochrome pixel plumage + Tropical Amber/Teal beak)
+  // Toucan: black plumage, white face and belly, orange and yellow beak
   toucan: {
-    accent: '#0d9488',
+    palette: { K: OUTLINE, W: WHITE, O: '#e4572e', Y: YELLOW },
     rows: [
-      '................',
-      '.....#####......',
-      '....##E###AAAAAA',
-      '....######AAAAAA',
-      '....#####.#####A',
-      '...######.......',
-      '..########......',
-      '..#########.....',
-      '.##########.....',
-      '####.######.....',
-      '##....#####.....',
-      '.......#..#.....',
-      '......###.###...',
-      '................',
-      '................',
+      '..KKK...........',
+      '.KKKKKKK........',
+      '.KKKKWWWKKKKKK..',
+      '.KKKWWKWKOOYYYK.',
+      '.KKWWWKWKOOYYYYK',
+      '.KKWWWWWKOOOYYKK',
+      '.KKKWWWWKKKKKK..',
+      '..KKWWWWKK......',
+      '.KKWWWWWWKK.....',
+      'KKKWWWWWWKKK....',
+      'KKKWWWWWWKKK....',
+      '.KKWWWWWWKK.....',
+      '..KKWWWWKK......',
+      '...KKKKKK.......',
+      '...YY..YY.......',
       '................',
     ],
   },
 
-  // 🦘 Pixel Kangaroo (Monochrome pixel hopper + Outback Ochre pouch/ear accent)
+  // Kangaroo: orange fur with a cream muzzle and belly
   kangaroo: {
-    accent: '#d97706',
+    palette: { K: OUTLINE, O: '#e08a3c', C: '#fbe3c4' },
     rows: [
-      '........##.##...',
-      '........##.##...',
-      '........#####...',
-      '........##E###..',
-      '........######..',
-      '.......#####....',
-      '......######.##.',
-      '.....######AA...',
-      '#...#######AA...',
-      '##..########....',
-      '.###########....',
-      '..#########.....',
-      '.....##..##.....',
-      '.....#....#.....',
-      '....####..####..',
-      '................',
+      '.....KK..KK.....',
+      '....KOK..KOK....',
+      '....KOOKKOOK....',
+      '...KOOOOOOOOK...',
+      '...KOKOOOOKOK...',
+      '...KOKOOOOKOK...',
+      '...KOOOKKOOOK...',
+      '....KOOCCOOK....',
+      '.....KKOOKK.....',
+      '....KOOCCOOK....',
+      '....KOCCCCOK....',
+      '....KOCCCCOK....',
+      'KK..KOCCCCOK....',
+      'KOKKKOOCCOOK....',
+      '.KOOOOKKKKOOK...',
+      '..KKKKKK.KKKKK..',
     ],
   },
 
-  // 🐧 Pixel Penguin (Monochrome tuxedo + Polar Cyan pixel scarf)
+  // Penguin: tuxedo with a red Santa hat and scarf
   penguin: {
-    accent: '#0284c7',
+    palette: { K: OUTLINE, W: WHITE, Y: YELLOW, R: '#c0392b' },
     rows: [
-      '................',
-      '.....######.....',
-      '....##E##E##....',
-      '....########....',
-      '.....######.....',
-      '...AAAAAAAAAA...',
-      '...####AA####...',
-      '..###..AA..###..',
-      '..##........##..',
-      '..##........##..',
-      '...##......##...',
-      '....########....',
-      '....###..###....',
-      '...####..####...',
-      '................',
-      '................',
+      '....KKKKKK......',
+      '...KRRRRRRKK....',
+      '..KRRRRRRRRRKWK.',
+      '..KWWWWWWWWWWK..',
+      '..KKKWWWWWWKKK..',
+      '..KKWWWWWWWWKK..',
+      '..KWWKWWWWKWWK..',
+      '..KWWKWWWWKWWK..',
+      '..KWWWWYYWWWWK..',
+      '...KWWWWWWWWK...',
+      '..KRRRRRRRRRRK..',
+      '.KKKWWWWWWRRKKK.',
+      '.KKKWWWWWWWWKKK.',
+      '..KKWWWWWWWWKK..',
+      '...KKKKKKKKKK...',
+      '...YYY....YYY...',
     ],
   },
 
-  // 🦁 Pixel Lion (Monochrome body + Golden pixel crown/mane)
+  // Lion: golden face and body inside a red mane
   lion: {
-    accent: '#ca8a04',
+    palette: { K: OUTLINE, Y: YELLOW, R: '#c8412d', W: WHITE },
     rows: [
-      '.....A.AA.A.....',
-      '.....AAAAAA.....',
-      '...##########...',
-      '..###E####E###..',
-      '..############..',
-      '..####AAAA####..',
-      '...##########...',
-      '....########...#',
-      '...##########.##',
-      '...###########..',
-      '...##########...',
-      '....##....##....',
-      '....##....##....',
-      '....###...###...',
-      '................',
-      '................',
+      '..KKK......KKK..',
+      '.KYYYKKKKKKYYYK.',
+      '.KRRRRRRRRRRRRK.',
+      'KRRRYYYYYYYYRRRK',
+      'KRRYYYYYYYYYYRRK',
+      'KRRYKYYYYYYKYRRK',
+      'KRRYKYYYYYYKYRRK',
+      'KRRYYYWKKWYYYRRK',
+      'KRRYYWWWWWWYYRRK',
+      '.KRRYYWWWWYYRRK.',
+      '.KRRRYYYYYYRRRK.',
+      '..KRRRRRRRRRRK..',
+      '...KYYYYYYYYK...',
+      '...KYYKYYKYYK...',
+      '...KYYKYYKYYK...',
+      '...KKKKKKKKKK...',
     ],
   },
 };
@@ -167,12 +167,7 @@ export const AnimalMapGraphic: React.FC<{ animal: AnimalId; monoOnly?: boolean }
     for (let c = 0; c < row.length; c++) {
       const ch = row[c];
       if (ch === '.') continue;
-      let fill = 'var(--pixel-ink)';
-      if (ch === 'A') {
-        fill = monoOnly ? 'var(--pixel-ink)' : spec.accent;
-      } else if (ch === 'E') {
-        fill = 'var(--pixel-bg)';
-      }
+      const fill = monoOnly ? 'var(--pixel-ink)' : spec.palette[ch];
       rects.push(
         <rect
           key={`${r}-${c}`}
