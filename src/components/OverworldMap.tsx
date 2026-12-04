@@ -6,6 +6,7 @@ import { isLessonUnlocked } from '../utils/gamification';
 import { useTranslations } from '../i18n';
 import { AnimalMapGraphic } from './AnimalSprite';
 import { CharacterSelectorBar } from './CharacterSelectorBar';
+import { OUTLINE, PixelArt, SCENERY, Scenery, SceneryId, ZOO_COLORS } from './PixelArt';
 import { BookOpen, Clock, Crown, Flame, Lock, Play, Sparkles, Star, Trophy } from 'lucide-react';
 
 interface OverworldMapProps {
@@ -24,58 +25,16 @@ interface OverworldMapProps {
   onLaunchSmartDrill: () => void;
 }
 
-/** Crisp Pixel-Art Guardian Landmarks for each Habitat Boss */
+const BOSS_LANDMARKS: Record<WorldId, SceneryId> = { 1: 'oak', 2: 'temple', 3: 'pyramid', 4: 'igloo' };
+
+/** Chibi pixel landmark standing on top of each habitat's boss tile */
 function renderPixelBossLandmark(world: WorldId, unlocked: boolean, cleared: boolean) {
-  const ink = 'var(--pixel-ink)';
-  if (world === 1) {
-    // Pixel Guardian Oak Tree
-    const canopy = unlocked ? '#16a34a' : 'var(--text-muted)';
-    return (
-      <g transform="translate(0, -40)" shapeRendering="crispEdges">
-        <rect x="-6" y="8" width="12" height="18" fill={ink} />
-        <rect x="-2" y="16" width="4" height="10" fill="var(--bg-page)" />
-        <rect x="-18" y="-4" width="36" height="12" fill={canopy} />
-        <rect x="-14" y="-14" width="28" height="10" fill={canopy} />
-        <rect x="-8" y="-20" width="16" height="6" fill={ink} />
-        {cleared && <rect x="-3" y="-28" width="6" height="6" fill="#ca8a04" />}
-      </g>
-    );
-  }
-  if (world === 2) {
-    // Stepped Pixel Mayan Jungle Temple
-    const stone = unlocked ? '#0d9488' : 'var(--text-muted)';
-    return (
-      <g transform="translate(0, -42)" shapeRendering="crispEdges">
-        <rect x="-22" y="18" width="44" height="10" fill={ink} />
-        <rect x="-16" y="8" width="32" height="10" fill={stone} />
-        <rect x="-10" y="-2" width="20" height="10" fill={ink} />
-        <rect x="-4" y="12" width="8" height="16" fill="var(--bg-page)" />
-        {cleared && <rect x="-3" y="-10" width="6" height="6" fill="#ca8a04" />}
-      </g>
-    );
-  }
-  if (world === 3) {
-    // Stepped Pixel Desert Pyramid
-    const sand = unlocked ? '#d97706' : 'var(--text-muted)';
-    return (
-      <g transform="translate(0, -42)" shapeRendering="crispEdges">
-        <rect x="-24" y="20" width="48" height="8" fill={sand} />
-        <rect x="-18" y="12" width="36" height="8" fill={ink} />
-        <rect x="-12" y="4" width="24" height="8" fill={sand} />
-        <rect x="-6" y="-4" width="12" height="8" fill={ink} />
-        <rect x="-4" y="16" width="8" height="12" fill="var(--bg-page)" />
-      </g>
-    );
-  }
-  // Habitat 4: Pixel Polar Igloo Citadel
-  const ice = unlocked ? '#0284c7' : 'var(--text-muted)';
+  const id = BOSS_LANDMARKS[world];
+  const top = -22 - SCENERY[id].rows.length * 2.6;
   return (
-    <g transform="translate(0, -42)" shapeRendering="crispEdges">
-      <rect x="-22" y="14" width="44" height="14" fill={ink} />
-      <rect x="-16" y="6" width="32" height="8" fill={ice} />
-      <rect x="-8" y="-2" width="16" height="8" fill={ink} />
-      <rect x="-6" y="16" width="12" height="12" fill="var(--bg-page)" />
-      {cleared && <rect x="-4" y="-10" width="8" height="6" fill="#ca8a04" />}
+    <g>
+      <Scenery id={id} x={0} y={-22} px={2.6} mono={unlocked ? undefined : 'var(--border-subtle)'} />
+      {cleared && <Scenery id="star" x={0} y={top - 2} px={2.6} />}
     </g>
   );
 }
@@ -208,13 +167,8 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
           {/* Monochrome Pixel Background Grid */}
           <rect width="1200" height="665" fill="url(#dinoGridSea)" />
 
-          {/* Stepped Pixel Clouds in Upper Sky */}
-          <path
-            d="M 330 74 H 410 V 68 H 398 V 60 H 382 V 54 H 356 V 62 H 340 V 68 H 330 Z"
-            fill="var(--surface-card)"
-            stroke="var(--pixel-cloud)"
-            strokeWidth="2"
-          />
+          {/* Chibi pixel cloud in the upper sky */}
+          <Scenery id="cloud" x={372} y={80} px={2.6} />
 
           {/* ==================== TOP-LEFT BONUS SANCTUARY ISLAND (Weak Keys) ==================== */}
           <g
@@ -232,10 +186,7 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
               stroke="var(--pixel-ink)"
               strokeWidth="3"
             />
-            <rect x="58" y="56" width="36" height="44" fill="var(--pixel-ink)" />
-            <text x="76" y="84" textAnchor="middle" fill="var(--bg-page)" fontSize="16" fontFamily="Silkscreen, monospace">
-              ★
-            </text>
+            <Scenery id="star" x={76} y={79} px={6} anchor="center" />
             <text
               x="108"
               y="73"
@@ -267,28 +218,22 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
               width="615"
               height="160"
               fill="var(--surface-card)"
-              stroke="#0284c7"
+              stroke={ZOO_COLORS.polar}
               strokeWidth="3"
             />
-            <rect x="532" y="96" width="611" height="156" fill="#0284c7" opacity="0.1" />
-            {/* Pixel Glacier Peaks */}
-            <g transform="translate(675, 106)" fill="#0284c7" opacity="0.75">
-              <rect x="16" y="0" width="8" height="8" />
-              <rect x="10" y="8" width="20" height="8" />
-              <rect x="4" y="16" width="32" height="10" />
-            </g>
-            <g transform="translate(905, 106)" fill="var(--pixel-ink)" opacity="0.75">
-              <rect x="16" y="0" width="8" height="8" />
-              <rect x="10" y="8" width="20" height="8" />
-              <rect x="4" y="16" width="32" height="10" />
-            </g>
-            <text x="548" y="118" fill="#0284c7" fontSize="10.5" fontWeight="700" fontFamily="Silkscreen, monospace">
+            <rect x="532" y="96" width="611" height="156" fill={ZOO_COLORS.polar} opacity="0.12" />
+            {/* Chibi pixel glaciers */}
+            <Scenery id="glacier" x={695} y={134} px={2.6} />
+            <Scenery id="glacier" x={925} y={134} px={2.6} />
+            <Scenery id="glacier" x={958} y={134} px={1.8} />
+            <text x="548" y="118" fill={ZOO_COLORS.polar} fontSize="10.5" fontWeight="700" fontFamily="Silkscreen, monospace">
               04 · {lang === 'es' ? 'POLO SUR' : 'SOUTH POLE'}
             </text>
           </g>
 
           {/* Pixel Bridge 3-🌵 -> 4-1 */}
-          <line x1="455" y1="215" x2="545" y2="192" stroke="var(--pixel-ink)" strokeWidth="14" strokeDasharray="8 6" />
+          <line x1="455" y1="215" x2="545" y2="192" stroke={OUTLINE} strokeWidth="16" />
+          <line x1="455" y1="215" x2="545" y2="192" stroke={ZOO_COLORS.wood} strokeWidth="10" strokeDasharray="8 3" />
 
           {/* ==================== BIOME 3 (WEST): GOLDEN DESERT (Desert Ochre Tint + Dino Cacti!) ==================== */}
           <g>
@@ -299,34 +244,26 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
               width="348"
               height="284"
               fill="var(--surface-card)"
-              stroke="#d97706"
+              stroke={ZOO_COLORS.desert}
               strokeWidth="3"
             />
-            <rect x="127" y="164" width="344" height="280" fill="#d97706" opacity="0.1" />
-            {/* Iconic Chrome-Dino Pixel Saguaro Cacti inside Desert Biome! */}
-            <g transform="translate(152, 292)" fill="var(--pixel-ink)">
-              <rect x="10" y="0" width="6" height="36" />
-              <rect x="0" y="10" width="5" height="12" />
-              <rect x="5" y="18" width="5" height="4" />
-              <rect x="21" y="6" width="5" height="14" />
-              <rect x="16" y="16" width="5" height="4" />
-            </g>
-            <g transform="translate(285, 300)" fill="#d97706">
-              <rect x="10" y="0" width="6" height="32" />
-              <rect x="2" y="10" width="4" height="10" />
-              <rect x="6" y="16" width="4" height="4" />
-            </g>
-            {/* Pixel pebbles */}
-            <rect x="165" y="340" width="12" height="2" fill="var(--pixel-cloud)" />
-            <rect x="315" y="346" width="16" height="2" fill="var(--pixel-cloud)" />
-            <text x="143" y="186" fill="#d97706" fontSize="10.5" fontWeight="700" fontFamily="Silkscreen, monospace">
+            <rect x="127" y="164" width="344" height="280" fill={ZOO_COLORS.desert} opacity="0.12" />
+            {/* Chibi pixel cacti and rocks */}
+            <Scenery id="cactus" x={168} y={332} px={2.6} />
+            <Scenery id="cactusSmall" x={300} y={334} px={2.6} />
+            <Scenery id="rock" x={200} y={346} px={2.6} />
+            <Scenery id="rock" x={330} y={350} px={2} />
+            <text x="143" y="186" fill={ZOO_COLORS.desert} fontSize="10.5" fontWeight="700" fontFamily="Silkscreen, monospace">
               03 · {lang === 'es' ? 'DESIERTO' : 'DESERT'}
             </text>
           </g>
 
           {/* Pixel Bridge 2-🌴 -> 3-1 */}
-          <rect x="470" y="388" width="64" height="18" fill="var(--pixel-ink)" />
-          <rect x="476" y="392" width="52" height="10" fill="#d97706" opacity="0.7" />
+          <rect x="470" y="388" width="64" height="18" fill={OUTLINE} />
+          <rect x="474" y="391" width="56" height="12" fill={ZOO_COLORS.wood} />
+          {[488, 502, 516].map((bx) => (
+            <rect key={bx} x={bx} y="391" width="2.6" height="12" fill={OUTLINE} />
+          ))}
 
           {/* ==================== BIOME 2 (EAST): TROPICAL JUNGLE (Jungle Teal Tint) ==================== */}
           <g>
@@ -337,24 +274,16 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
               width="535"
               height="304"
               fill="var(--surface-card)"
-              stroke="#0d9488"
+              stroke={ZOO_COLORS.jungle}
               strokeWidth="3"
             />
-            <rect x="532" y="318" width="531" height="300" fill="#0d9488" opacity="0.1" />
-            {/* Pixel Palm Silhouette */}
-            <g transform="translate(998, 344)">
-              <rect x="10" y="12" width="6" height="28" fill="var(--pixel-ink)" />
-              <rect x="0" y="6" width="26" height="6" fill="#0d9488" />
-              <rect x="6" y="0" width="14" height="6" fill="var(--pixel-ink)" />
-            </g>
-            {/* Pixel Bamboo Ridge Ladder */}
-            <g transform="translate(966, 412)">
-              <rect x="0" y="0" width="28" height="108" fill="var(--surface-elevated)" stroke="var(--pixel-ink)" strokeWidth="2.5" />
-              {[16, 34, 52, 70, 88].map((ry) => (
-                <rect key={ry} x="2" y={ry} width="24" height="3" fill="var(--pixel-ink)" />
-              ))}
-            </g>
-            <text x="548" y="340" fill="#0d9488" fontSize="10.5" fontWeight="700" fontFamily="Silkscreen, monospace">
+            <rect x="532" y="318" width="531" height="300" fill={ZOO_COLORS.jungle} opacity="0.12" />
+            {/* Chibi pixel palm, bamboo grove and bush */}
+            <Scenery id="palm" x={1011} y={386} px={2.6} />
+            <Scenery id="bamboo" x={972} y={520} px={2.6} />
+            <Scenery id="bamboo" x={992} y={512} px={2.6} />
+            <Scenery id="bush" x={1010} y={600} px={2.6} />
+            <text x="548" y="340" fill={ZOO_COLORS.jungle} fontSize="10.5" fontWeight="700" fontFamily="Silkscreen, monospace">
               02 · {lang === 'es' ? 'SELVA' : 'JUNGLE'}
             </text>
           </g>
@@ -368,20 +297,17 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
               width="748"
               height="136"
               fill="var(--surface-card)"
-              stroke="#16a34a"
+              stroke={ZOO_COLORS.forest}
               strokeWidth="3"
             />
-            <rect x="46" y="502" width="744" height="132" fill="#16a34a" opacity="0.1" />
-            {/* Pixel Pines */}
+            <rect x="46" y="502" width="744" height="132" fill={ZOO_COLORS.forest} opacity="0.12" />
+            {/* Chibi pixel pines and bushes */}
             {[192, 342, 492, 642].map((tx) => (
-              <g key={tx} transform={`translate(${tx - 11}, 516)`}>
-                <rect x="9" y="20" width="4" height="8" fill="var(--pixel-ink)" />
-                <rect x="2" y="14" width="18" height="6" fill="#16a34a" opacity="0.85" />
-                <rect x="5" y="8" width="12" height="6" fill="var(--pixel-ink)" />
-                <rect x="8" y="2" width="6" height="6" fill="var(--pixel-ink)" />
-              </g>
+              <Scenery key={tx} id="pine" x={tx} y={552} px={2.6} />
             ))}
-            <text x="60" y="522" fill="#16a34a" fontSize="10.5" fontWeight="700" fontFamily="Silkscreen, monospace">
+            <Scenery id="bush" x={267} y={552} px={2.2} />
+            <Scenery id="bush" x={567} y={552} px={2.2} />
+            <text x="60" y="522" fill={ZOO_COLORS.forest} fontSize="10.5" fontWeight="700" fontFamily="Silkscreen, monospace">
               01 · {lang === 'es' ? 'BOSQUE' : 'FOREST'}
             </text>
           </g>
@@ -392,18 +318,7 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
             onClick={() => onSelectNode(LESSONS[0].id)}
             style={{ cursor: 'pointer' }}
           >
-            <rect x="0" y="0" width="34" height="34" fill="var(--pixel-ink)" />
-            <text
-              x="17"
-              y="22"
-              textAnchor="middle"
-              fill="var(--bg-page)"
-              fontSize="13"
-              fontWeight="700"
-              fontFamily="Silkscreen, monospace"
-            >
-              GO
-            </text>
+            <Scenery id="flag" x={17} y={34} px={3} />
           </g>
           <rect x="92" y="587" width="28" height="6" fill="var(--pixel-ink)" />
 
@@ -413,16 +328,27 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
             const prev = LESSONS[idx - 1];
             const unlocked = isLessonUnlocked(lesson, lessonProgress, unlockAll);
             return (
-              <line
-                key={`road-${lesson.id}`}
-                x1={prev.mapPos.x}
-                y1={prev.mapPos.y}
-                x2={lesson.mapPos.x}
-                y2={lesson.mapPos.y}
-                stroke={unlocked ? 'var(--pixel-ink)' : 'var(--border-subtle)'}
-                strokeWidth={unlocked ? '7' : '5'}
-                strokeDasharray={unlocked ? undefined : '8 8'}
-              />
+              <g key={`road-${lesson.id}`}>
+                {unlocked && (
+                  <line
+                    x1={prev.mapPos.x}
+                    y1={prev.mapPos.y}
+                    x2={lesson.mapPos.x}
+                    y2={lesson.mapPos.y}
+                    stroke={OUTLINE}
+                    strokeWidth="11"
+                  />
+                )}
+                <line
+                  x1={prev.mapPos.x}
+                  y1={prev.mapPos.y}
+                  x2={lesson.mapPos.x}
+                  y2={lesson.mapPos.y}
+                  stroke={unlocked ? ZOO_COLORS.trail : 'var(--border-subtle)'}
+                  strokeWidth={unlocked ? '6' : '5'}
+                  strokeDasharray={unlocked ? undefined : '8 8'}
+                />
+              </g>
             );
           })}
 
@@ -436,14 +362,14 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
             const isTimer = lesson.stageMode === 'time-trial';
 
             const nodeColor = !unlocked
-              ? 'var(--border-subtle)'
+              ? ZOO_COLORS.locked
               : cleared
-              ? '#16a34a'
+              ? ZOO_COLORS.cleared
               : isBoss
-              ? '#dc2626'
+              ? ZOO_COLORS.boss
               : isTimer
-              ? '#d97706'
-              : 'var(--pixel-ink)';
+              ? ZOO_COLORS.timer
+              : ZOO_COLORS.standard;
 
             const half = isBoss ? 17 : 14;
 
@@ -475,23 +401,8 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
 
                 {isBoss && renderPixelBossLandmark(lesson.world, unlocked, cleared)}
 
-                {/* Square Pixel Stage Tile */}
-                <rect
-                  x={-half}
-                  y={-half}
-                  width={half * 2}
-                  height={half * 2}
-                  fill="var(--surface-card)"
-                  stroke="var(--pixel-ink)"
-                  strokeWidth="3"
-                />
-                <rect
-                  x={-half + 4}
-                  y={-half + 4}
-                  width={(half - 4) * 2}
-                  height={(half - 4) * 2}
-                  fill={nodeColor}
-                />
+                {/* Chibi pixel stage tile (12x12 sprite, filled with the stage color) */}
+                <PixelArt grid={SCENERY.tile} anchor="center" px={(half * 2) / 12} colors={{ F: nodeColor }} />
 
                 {/* Stage Code Label */}
                 <g transform="translate(0, 29)">
