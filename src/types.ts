@@ -2,9 +2,32 @@ export type Language = 'es' | 'en';
 
 export type KeyboardLayoutId = 'es-latam' | 'es-spain' | 'en-us';
 
-export type AnimalId = 'turtle' | 'toucan' | 'kangaroo' | 'penguin' | 'lion' | 'dino' | 'owl';
+export type AnimalId =
+  | 'turtle'
+  | 'toucan'
+  | 'kangaroo'
+  | 'lion'
+  | 'owl'
+  | 'zebra'
+  | 'crocodile'
+  | 'bear'
+  | 'hippo'
+  | 'penguin'
+  | 'cheetah'
+  | 'dino'
+  | 'panda';
 
-export type BiomeId = 'forest' | 'jungle' | 'desert' | 'south-pole';
+export type BiomeId =
+  | 'backyard'
+  | 'jungle'
+  | 'scrubland'
+  | 'desert'
+  | 'tundra'
+  | 'savanna'
+  | 'swamp'
+  | 'forest'
+  | 'river'
+  | 'arctic';
 
 export type FingerId =
   | 'left-pinky'
@@ -38,11 +61,12 @@ export type LessonCategory =
   | 'capitals-punctuation'
   | 'accents-special'
   | 'numbers'
-  | 'fluency';
+  | 'fluency'
+  | 'code';
 
 export type StageMode = 'standard' | 'time-trial' | 'boss';
 
-export type WorldId = 1 | 2 | 3 | 4;
+export type WorldId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
 export interface Lesson {
   id: string;
@@ -59,7 +83,6 @@ export interface Lesson {
   minAccuracy: number;
   timeLimitSec: number;
   xpReward: number;
-  mapPos: { x: number; y: number };
   exercises: Record<Language, string[]>;
   accentsOptional?: boolean;
 }
@@ -137,5 +160,7 @@ export interface UserProfileState {
   keyMetrics: Record<string, KeyMetric>;
   history: SessionRecord[];
   unlockedAchievements: string[];
+  /** Opened the sprite editor at least once, which unlocks the Panda */
+  usedSpriteEditor?: boolean;
   settings: UserSettings;
 }
