@@ -339,3 +339,159 @@ export const Scenery: React.FC<Omit<PixelArtProps, 'grid'> & { id: SceneryId }> 
   anchor = 'bottom-center',
   ...rest
 }) => <PixelArt grid={SCENERY[id]} anchor={anchor} {...rest} />;
+
+/** Small UI icons drawn in the same chibi style, used in the stats and the results */
+export const ICONS = {
+  star: {
+    palette: { K: OUTLINE, Y: YELLOW, W: WHITE, O: '#e08a3c' },
+    rows: [
+      '.....K.....',
+      '....KYK....',
+      '...KYYYK...',
+      'KKKKYWYKKKK',
+      'KYYYWYYYYOK',
+      '.KYYYYYYOK.',
+      '..KYYYYYK..',
+      '..KYYYYOK..',
+      '.KYYOKKYOK.',
+      '.KYOK..KOK.',
+      '.KKK....KK.',
+    ],
+  },
+  trophy: {
+    palette: { K: OUTLINE, Y: YELLOW, W: WHITE, O: '#d9a441' },
+    rows: [
+      '..KKKKKKKKK..',
+      'KKKWYYYYYOKKK',
+      'K.KWYYYYYOK.K',
+      'K.KYYYYYYOK.K',
+      '.KKYYYYYYOKK.',
+      '...KYYYYOK...',
+      '....KYYOK....',
+      '.....KOK.....',
+      '.....KOK.....',
+      '...KKYYOKK...',
+      '...KYYYYOK...',
+      '...KKKKKKK...',
+    ],
+  },
+  target: {
+    palette: { K: OUTLINE, R: '#c0392b', W: WHITE },
+    rows: [
+      '...KKKKK...',
+      '.KKRRRRRKK.',
+      '.KRWWWWWRK.',
+      'KRWWRRRWWRK',
+      'KRWRRRRRWRK',
+      'KRWRRWRRWRK',
+      'KRWRRRRRWRK',
+      'KRWWRRRWWRK',
+      '.KRWWWWWRK.',
+      '.KKRRRRRKK.',
+      '...KKKKK...',
+    ],
+  },
+  flame: {
+    palette: { K: OUTLINE, R: '#c0392b', O: '#e08a3c', Y: YELLOW },
+    rows: [
+      '...K.....',
+      '..KRK....',
+      '..KRRK.K.',
+      '.KRRRKKRK',
+      '.KRORRRRK',
+      'KRROORORK',
+      'KROOYOORK',
+      'KROYYYORK',
+      'KROYYYORK',
+      '.KROYORK.',
+      '..KKKKK..',
+    ],
+  },
+  bolt: {
+    palette: { K: OUTLINE, Y: YELLOW, O: '#e08a3c' },
+    rows: [
+      '...KKKKK',
+      '..KYYYOK',
+      '..KYYOK.',
+      '.KYYOK..',
+      '.KYYKKKK',
+      'KYYYYYOK',
+      'KKKKYOK.',
+      '..KYOK..',
+      '..KYK...',
+      '.KYK....',
+      '.KK.....',
+    ],
+  },
+  medal: {
+    palette: { K: OUTLINE, B: '#3b82c4', Y: YELLOW, O: '#d9a441' },
+    rows: [
+      'KKK...KKK',
+      'KBBK.KBBK',
+      '.KBBKBBK.',
+      '..KBKBK..',
+      '..KKKKK..',
+      '.KYYYYOK.',
+      'KYYYYYYOK',
+      'KYYYYYYOK',
+      'KYYYYYYOK',
+      'KYYYYYOOK',
+      '.KOOOOOK.',
+      '..KKKKK..',
+    ],
+  },
+  keycap: {
+    palette: { K: OUTLINE, W: WHITE, L: '#c3c8ce' },
+    rows: [
+      '.KKKKKKKK.',
+      'KWWWWWWWLK',
+      'KWWKKKWWLK',
+      'KWKWWWKWLK',
+      'KWKKKKKWLK',
+      'KWKWWWKWLK',
+      'KWWWWWWWLK',
+      'KLLLLLLLLK',
+      'KKKKKKKKKK',
+    ],
+  },
+  cross: {
+    palette: { K: OUTLINE, R: '#c0392b' },
+    rows: [
+      'KKK...KKK',
+      'KRRK.KRRK',
+      '.KRRKRRK.',
+      '..KRRRK..',
+      '..KRRRK..',
+      '.KRRKRRK.',
+      'KRRK.KRRK',
+      'KKK...KKK',
+    ],
+  },
+} satisfies Record<string, PixelGrid>;
+
+export type IconId = keyof typeof ICONS;
+
+/** An inline chibi icon, `size` pixels tall, that sits in a line of text like a lucide icon */
+export const PixelIcon: React.FC<{
+  id: IconId;
+  size?: number;
+  /** Paints the icon in one color, e.g. an unearned star */
+  mono?: string;
+  className?: string;
+}> = ({ id, size = 18, mono, className }) => {
+  const grid = ICONS[id];
+  const w = Math.max(...grid.rows.map((r) => r.length));
+  const h = grid.rows.length;
+  return (
+    <svg
+      className={`pixel-icon ${className ?? ''}`.trim()}
+      width={(size * w) / h}
+      height={size}
+      viewBox={`0 0 ${w} ${h}`}
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      <PixelArt grid={grid} px={1} mono={mono} />
+    </svg>
+  );
+};
