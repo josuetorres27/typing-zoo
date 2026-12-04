@@ -10,7 +10,7 @@
   --text-main-light: #333333;
   --text-pending-light: #6e6e6e;
   --text-muted-light: #757575;
-  --pixel-ink-light: #535353;
+  --pixel-ink-light: #2b2b2b;
   --pixel-cloud-light: #b5b5b5;
   --pixel-shadow-light: #c8c8c8;
   --scrollbar-track-light: #ebebeb;
@@ -267,20 +267,34 @@ select {
   line-height: 1.12;
   letter-spacing: 0.06em;
   padding: 4px 12px;
-  /* Chunky dark charcoal pixel casing around light blocky letters */
-  color: #ffffff;
-  -webkit-text-stroke: 3px #535353;
+  /* Chibi sprite outline: the same dark ink as the animals, with a chunky drop shadow */
+  color: #fbfbf7;
+  -webkit-text-stroke: 3px #2b2b2b;
   paint-order: stroke fill;
   text-shadow:
-    4px 4px 0 #535353,
-    -3px -3px 0 #535353,
-    3px -3px 0 #535353,
-    -3px 3px 0 #535353,
-    0 6px 0 #3a3a3a;
+    3px 0 0 #2b2b2b,
+    -3px 0 0 #2b2b2b,
+    0 3px 0 #2b2b2b,
+    0 -3px 0 #2b2b2b,
+    3px 3px 0 #2b2b2b,
+    -3px -3px 0 #2b2b2b,
+    3px -3px 0 #2b2b2b,
+    -3px 3px 0 #2b2b2b,
+    0 8px 0 #2b2b2b;
 }
 
-.dino-word-bottom {
-  color: #e6e9de;
+/* Z O O in the habitat colors: forest green, desert orange, golden yellow */
+.zoo-letter {
+  display: inline-block;
+}
+.zoo-z {
+  color: #5cb85c;
+}
+.zoo-o1 {
+  color: #e08a3c;
+}
+.zoo-o2 {
+  color: #f4c430;
 }
 
 .dino-keycap-strip {
@@ -428,9 +442,10 @@ select {
   font-family: 'Silkscreen', monospace;
   font-size: 1.08rem;
   font-weight: 700;
-  background: var(--pixel-ink);
-  color: var(--bg-page);
-  border: 2px solid var(--pixel-ink);
+  /* Chibi sprite button: forest green fill, dark outline and a chunky shadow */
+  background: #5cb85c;
+  color: #2b2b2b;
+  border: 3px solid #2b2b2b;
   box-shadow: 5px 5px 0 var(--pixel-shadow);
   border-radius: 4px;
   padding: 14px 32px;
@@ -933,13 +948,16 @@ select {
   display: inline-block;
 }
 .legend-dot.std {
-  background: var(--pixel-ink);
+  background: #3b82c4;
+  box-shadow: 0 0 0 2px #2b2b2b;
 }
 .legend-dot.timer {
-  background: #d97706;
+  background: #e08a3c;
+  box-shadow: 0 0 0 2px #2b2b2b;
 }
 .legend-dot.boss {
-  background: #dc2626;
+  background: #c0392b;
+  box-shadow: 0 0 0 2px #2b2b2b;
 }
 
 .map-kb-hint kbd,
