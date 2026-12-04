@@ -6,7 +6,7 @@
 [![Audio](https://img.shields.io/badge/Audio-Web%20Audio%20API-orange?style=flat-square)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
 [![i18n](https://img.shields.io/badge/i18n-ES%20%7C%20EN-purple?style=flat-square)](#languages-and-keyboard-layouts)
 [![CI](https://img.shields.io/github/actions/workflow/status/josuetorres27/typing-zoo/ci.yml?style=flat-square&logo=githubactions&logoColor=white&label=CI)](https://github.com/josuetorres27/typing-zoo/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/Tests-66%20Passing-success?style=flat-square&logo=vitest&logoColor=white)](#test)
+[![Tests](https://img.shields.io/badge/Tests-125%20Passing-success?style=flat-square&logo=vitest&logoColor=white)](#test)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](https://opensource.org/licenses/MIT)
 
 A gamified touch typing game where the student travels across a zoo map, one habitat at a time, learning the keyboard row by row. Every stage teaches a few new keys, and clearing a habitat unlocks a new animal companion.
@@ -65,6 +65,16 @@ Seven companions: the Turtle (starter), the Toucan, the Kangaroo, the Penguin an
 - **Themes:** Midnight (dark) and Light.
 - **Key Sounds:** Mechanical, retro or soft keystroke sounds generated live with the Web Audio API, or off.
 
+### Sprite Editor
+
+A small Piskel-style pixel editor for drawing and tweaking the game's sprites, at `/#editor` (for example `http://localhost:5173/#editor`). It is not linked from the game yet and loads as its own chunk, so players never download it.
+
+- Open any companion, sketch, scenery piece or icon, or start a blank 16×16 canvas (4 to 32 pixels per side).
+- Pencil, eraser, bucket fill and color picker, a mirror mode for symmetric animals, flip, and undo/redo (`B`, `E`, `G`, `I`, `M`, `Ctrl+Z`, `Ctrl+Y`).
+- Edit the palette with a color picker or the zoo colors. It warns when a sprite goes over the four-color style rule, counting the outline.
+- Preview the sprite at its in-game size on day and night backgrounds, and as a locked silhouette.
+- Save drafts in the browser under "My sprites", copy the code ready to paste into `PIXEL_GRIDS`, `SCENERY` or `ICONS`, paste code back in, or download a PNG.
+
 ### Languages and Keyboard Layouts
 
 - **Interface and course language:** Spanish or English, chosen separately, so a Spanish speaker can practice English texts and the other way around.
@@ -79,7 +89,7 @@ typing-zoo/
 ├── .github/workflows/ci.yml     # Tests, type check and build on every push and pull request
 ├── index.html
 ├── src/
-│   ├── main.tsx                 # Entry point
+│   ├── main.tsx                 # Entry point, opens the sprite editor at #editor
 │   ├── App.tsx                  # Game flow: title, onboarding, map, lessons, stats
 │   ├── index.css                # Global styles and themes
 │   ├── types.ts                 # Shared types (lessons, progress, settings)
@@ -90,7 +100,9 @@ typing-zoo/
 │   │   ├── LessonTutorialView.tsx
 │   │   ├── TypingArena.tsx      # Typing engine, timer, combo and results
 │   │   ├── VisualKeyboard.tsx   # On-screen keyboard and finger guide
-│   │   ├── AnimalSprite.tsx
+│   │   ├── AnimalSprite.tsx     # Companion pixel sprites
+│   │   ├── PixelArt.tsx         # Pixel renderer, scenery and icons
+│   │   ├── SpriteEditor.tsx     # Pixel editor at #editor
 │   │   ├── CharacterSelectorBar.tsx
 │   │   ├── StatsView.tsx
 │   │   ├── SettingsDialog.tsx
@@ -100,12 +112,15 @@ typing-zoo/
 │   │   ├── data.test.ts         # Curriculum, keyboard, animal and translation checks
 │   │   ├── tutorials.ts
 │   │   ├── keyboards.ts         # ES-LATAM, ES-Spain and EN-US layouts
-│   │   └── animals.ts
+│   │   ├── animals.ts
+│   │   └── spriteDrafts.ts      # Animal sketches not in the game yet
 │   ├── utils/
 │   │   ├── gamification.ts      # Stars, XP, ranks, achievements, saved profile
 │   │   ├── gamification.test.ts
 │   │   ├── adaptive.ts          # Weak key analysis, Smart Drill, free practice
 │   │   ├── adaptive.test.ts
+│   │   ├── spriteEditor.ts      # Painting, fill, resize and code export for the editor
+│   │   ├── spriteEditor.test.ts # Editor helpers and checks over every sprite
 │   │   └── sound.ts             # Web Audio key sounds
 │   └── i18n/
 │       ├── index.ts
@@ -149,14 +164,14 @@ npm run preview
 
 ### Test
 
-Run the 66 unit tests once, or keep them running while you edit:
+Run the 125 unit tests once, or keep them running while you edit:
 
 ```bash
 npm test
 npm run test:watch
 ```
 
-They cover the game logic in `src/utils` (ranks, stage grading, achievements, the saved profile and the adaptive drills) and the data in `src/data` (curriculum, keyboard layouts, animals and translations). GitHub Actions runs them, together with the type check and the build, on every push and pull request.
+They cover the game logic in `src/utils` (ranks, stage grading, achievements, the saved profile, the adaptive drills and the sprite editor) and the data in `src/data` (curriculum, keyboard layouts, animals and translations). They also check that every sprite paints only colors from its palette, and that every animal is 16×16 with at most four colors. GitHub Actions runs them, together with the type check and the build, on every push and pull request.
 
 ---
 
