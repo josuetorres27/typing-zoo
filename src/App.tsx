@@ -9,8 +9,8 @@ import {
   SessionRecord,
   UserProfileState,
 } from './types';
-import { LESSONS } from './data/curriculum';
-import { ANIMALS, getMaxRecordedWpm, isAnimalUnlocked } from './data/animals';
+import { LESSONS, WORLD_INFO } from './data/curriculum';
+import { ANIMALS, getMaxRecordedWpm, isAnimalUnlocked, isGameFinished } from './data/animals';
 import {
   ACHIEVEMENTS,
   checkNewAchievements,
@@ -230,7 +230,7 @@ export const App: React.FC = () => {
 
         const previouslyUnlockedAnimals = new Set(
           ANIMALS.filter((a) =>
-            isAnimalUnlocked(a.id, prev.lessonProgress, false, prev.history)
+            isAnimalUnlocked(a.id, prev.lessonProgress, false, prev.history, Boolean(prev.usedSpriteEditor))
           ).map((a) => a.id)
         );
 
@@ -275,7 +275,7 @@ export const App: React.FC = () => {
         const newlyUnlockedAnimal = ANIMALS.find(
           (a) =>
             !previouslyUnlockedAnimals.has(a.id) &&
-            isAnimalUnlocked(a.id, nextLessonProgress, false, nextHistory)
+            isAnimalUnlocked(a.id, nextLessonProgress, false, nextHistory, Boolean(prev.usedSpriteEditor))
         );
         if (newlyUnlockedAnimal) {
           nextSelectedAnimal = newlyUnlockedAnimal.id;
@@ -333,7 +333,11 @@ export const App: React.FC = () => {
     []
   );
 
-  const clearedCount = Object.values(profile.lessonProgress).filter((p) => p.cleared).length;
+  // The secret Arctic only counts once the game is finished
+  const countedLessons = LESSONS.filter(
+    (l) => !WORLD_INFO[l.world].secret || isGameFinished(profile.lessonProgress) || unlockAllSandbox
+  );
+  const clearedCount = countedLessons.filter((l) => profile.lessonProgress[l.id]?.cleared).length;
   const bestWpm = getMaxRecordedWpm(profile.lessonProgress, profile.history);
   const isSpanishKb =
     profile.settings.keyboardLayout === 'es-latam' ||
@@ -349,7 +353,7 @@ export const App: React.FC = () => {
           soundProfile={profile.settings.soundProfile}
           hasStartedBefore={profile.completedOnboarding || clearedCount > 0}
           clearedCount={clearedCount}
-          totalStages={LESSONS.length}
+          totalStages={countedLessons.length}
           bestWpm={bestWpm}
           theme={profile.settings.theme}
           onStartGame={handleStartFromTitle}
@@ -623,6 +627,7 @@ export const App: React.FC = () => {
                 lessonProgress={profile.lessonProgress}
                 history={profile.history}
                 unlockAll={unlockAllSandbox}
+                usedSpriteEditor={Boolean(profile.usedSpriteEditor)}
                 coins={profile.coins}
                 onSelectNode={handleSelectMapNode}
                 onSelectAnimal={handleSelectAnimal}
@@ -686,17 +691,12 @@ export const App: React.FC = () => {
             const nextVal = !wasUnlocked;
             if (!nextVal) {
               setProfile((prev) => {
-                const animalStillValid = isAnimalUnlocked(
-                  prev.selectedAnimal,
-                  prev.lessonProgress,
-                  false,
-                  prev.history
-                );
+                const animalStillValid = isAnimalUnlocked(prev.selectedAnimal, prev.lessonProgress, false, prev.history, Boolean(prev.usedSpriteEditor));
                 const fallbackAnimal =
                   [...ANIMALS]
                     .reverse()
                     .find((a) =>
-                      isAnimalUnlocked(a.id, prev.lessonProgress, false, prev.history)
+                      isAnimalUnlocked(a.id, prev.lessonProgress, false, prev.history, Boolean(prev.usedSpriteEditor))
                     )?.id ?? 'turtle';
 
                 const currStage = LESSONS.find((l) => l.id === prev.currentNodeId);

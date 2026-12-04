@@ -3,17 +3,21 @@ import { I18N } from '../i18n/translations';
 import { KeyboardLayoutId, LessonProgress, WorldId } from '../types';
 import {
   ANIMALS,
-  getMaxRecordedAccuracy,
+  CHEETAH_BOSS_WPM,
+  TREX_BOSS_WPM,
+  getBestBossWpm,
   getMaxRecordedWpm,
   getWorldProgressCount,
   isAnimalUnlocked,
+  isGameFinished,
   isWorldCleared,
+  isWorldUnlocked,
 } from './animals';
-import { LESSONS, WORLD_INFO, getLessonNewKeys, getLessonText, stripAccents } from './curriculum';
+import { FINAL_WORLD, LESSONS, WORLD_IDS, WORLD_INFO, getLessonNewKeys, getLessonText, stripAccents } from './curriculum';
 import { KEYBOARD_LAYOUTS, resolveCharToKeys } from './keyboards';
 
 const LAYOUTS: KeyboardLayoutId[] = ['es-latam', 'es-spain', 'en-us'];
-const WORLDS: WorldId[] = [1, 2, 3, 4];
+const WORLDS: WorldId[] = WORLD_IDS;
 
 const cleared = (lessonId: string, bestWpm = 20): LessonProgress => ({
   lessonId,
@@ -25,8 +29,12 @@ const cleared = (lessonId: string, bestWpm = 20): LessonProgress => ({
   completions: 1,
   lastPlayedAt: '2026-11-01T00:00:00.000Z',
 });
-const clearWorld = (world: WorldId) =>
-  Object.fromEntries(LESSONS.filter((l) => l.world === world).map((l) => [l.id, cleared(l.id)]));
+const clearWorld = (world: WorldId, bestWpm = 20) =>
+  Object.fromEntries(LESSONS.filter((l) => l.world === world).map((l) => [l.id, cleared(l.id, bestWpm)]));
+const clearUpTo = (world: WorldId) =>
+  Object.assign({}, ...WORLDS.filter((w) => w <= world).map((w) => clearWorld(w)));
+const firstBoss = LESSONS.find((l) => l.stageMode === 'boss')!;
+const firstStandard = LESSONS.find((l) => l.stageMode === 'standard')!;
 
 describe('curriculum', () => {
   it('has unique lesson ids and codes', () => {
@@ -39,13 +47,37 @@ describe('curriculum', () => {
     expect(orders).toEqual(orders.map((_, i) => i + 1));
   });
 
-  it('places every lesson in one of the four habitats, each with a boss', () => {
+  it('has ten worlds in order, each ending with exactly one boss', () => {
+    expect(WORLDS).toHaveLength(10);
     WORLDS.forEach((w) => {
       const stages = LESSONS.filter((l) => l.world === w);
-      expect(stages.length, `world ${w}`).toBeGreaterThan(0);
-      expect(stages.some((l) => l.stageMode === 'boss'), `world ${w}`).toBe(true);
+      expect(stages.length, `world ${w}`).toBeGreaterThanOrEqual(3);
+      expect(stages.filter((l) => l.stageMode === 'boss'), `world ${w}`).toHaveLength(1);
+      expect(stages[stages.length - 1].stageMode, `world ${w}`).toBe('boss');
       expect(WORLD_INFO[w].name.es && WORLD_INFO[w].name.en).toBeTruthy();
     });
+    const worldsInOrder = LESSONS.map((l) => l.world);
+    expect(worldsInOrder).toEqual([...worldsInOrder].sort((a, b) => a - b));
+  });
+
+  it('keeps only the Arctic secret, right after the final world', () => {
+    expect(WORLDS.filter((w) => WORLD_INFO[w].secret)).toEqual([10]);
+    expect(FINAL_WORLD).toBe(9);
+  });
+
+  it('gives every timed stage enough time to finish at its target speed', () => {
+    LESSONS.filter((l) => l.stageMode !== 'standard').forEach((l) =>
+      (
+        [
+          ['es', 'es-latam'],
+          ['en', 'en-us'],
+        ] as const
+      ).forEach(([lang, layout]) => {
+        const words = getLessonText(l, lang, true, layout).length / 5;
+        const secondsAtTarget = (words / l.targetWpm) * 60;
+        expect(secondsAtTarget, `${l.id} ${lang}`).toBeLessThanOrEqual(l.timeLimitSec);
+      })
+    );
   });
 
   it('gives every lesson sensible goals and exercises in both languages', () => {
@@ -143,30 +175,63 @@ describe('animals and habitats', () => {
     expect(done).toBe(total);
   });
 
-  it('starts with the turtle and unlocks each animal with its habitat', () => {
+  it('starts with the turtle and unlocks each world animal by clearing the world before it', () => {
     expect(isAnimalUnlocked('turtle', {})).toBe(true);
     expect(isAnimalUnlocked('toucan', {})).toBe(false);
     expect(isAnimalUnlocked('toucan', clearWorld(1))).toBe(true);
-    expect(isAnimalUnlocked('lion', clearWorld(4))).toBe(true);
+    expect(isAnimalUnlocked('owl', clearWorld(4))).toBe(true);
+    expect(isAnimalUnlocked('hippo', clearWorld(8))).toBe(true);
   });
 
-  it('unlocks the dinosaur at 40 WPM, from a stage or from a passed session', () => {
-    expect(isAnimalUnlocked('dino', { x: cleared('x', 39) })).toBe(false);
-    expect(isAnimalUnlocked('dino', { x: cleared('x', 40) })).toBe(true);
-    expect(getMaxRecordedWpm({}, [{ passed: true, wpm: 55 } as never, { passed: false, wpm: 90 } as never])).toBe(55);
+  it('gives every world its own animal, unlocked by the world before it', () => {
+    const owners = WORLDS.map((w) => WORLD_INFO[w].animal);
+    expect(new Set(owners).size).toBe(WORLDS.length);
+    WORLDS.forEach((w) => {
+      const animal = ANIMALS.find((a) => a.id === WORLD_INFO[w].animal)!;
+      expect(animal.unlock, `world ${w}`).toEqual(w === 1 ? { kind: 'starter' } : { kind: 'world', world: w - 1 });
+    });
   });
 
-  it('unlocks the owl at 98% accuracy, from a cleared stage or from a passed session', () => {
-    expect(isAnimalUnlocked('owl', { x: { ...cleared('x'), bestAccuracy: 97 } })).toBe(false);
-    expect(isAnimalUnlocked('owl', { x: { ...cleared('x'), bestAccuracy: 98 } })).toBe(true);
-    expect(isAnimalUnlocked('owl', { x: { ...cleared('x'), cleared: false, bestAccuracy: 100 } })).toBe(false);
-    expect(
-      getMaxRecordedAccuracy({}, [{ passed: true, accuracy: 99 } as never, { passed: false, accuracy: 100 } as never])
-    ).toBe(99);
+  it('opens each world when the one before it is cleared', () => {
+    expect(isWorldUnlocked(1, {})).toBe(true);
+    expect(isWorldUnlocked(2, {})).toBe(false);
+    expect(isWorldUnlocked(2, clearWorld(1))).toBe(true);
+    expect(isWorldUnlocked(10, {}, true)).toBe(true);
   });
 
-  it('has a reward animal for every habitat', () => {
-    WORLDS.forEach((w) => expect(ANIMALS.some((a) => a.requiredClearedWorld === w), `world ${w}`).toBe(true));
+  it('reveals Tux and the Arctic only after the final world', () => {
+    expect(isGameFinished(clearUpTo(8))).toBe(false);
+    expect(isAnimalUnlocked('penguin', clearUpTo(8))).toBe(false);
+    expect(isGameFinished(clearUpTo(9))).toBe(true);
+    expect(isAnimalUnlocked('penguin', clearUpTo(9))).toBe(true);
+    expect(ANIMALS.find((a) => a.id === 'penguin')!.name.es).toBe('Tux');
+  });
+
+  it('unlocks the cheetah and then the T-Rex for speed in boss stages only', () => {
+    expect(CHEETAH_BOSS_WPM).toBeLessThan(TREX_BOSS_WPM);
+    const boss = (wpm: number) => ({ [firstBoss.id]: cleared(firstBoss.id, wpm) });
+    expect(isAnimalUnlocked('cheetah', boss(CHEETAH_BOSS_WPM - 1))).toBe(false);
+    expect(isAnimalUnlocked('cheetah', boss(CHEETAH_BOSS_WPM))).toBe(true);
+    expect(isAnimalUnlocked('dino', boss(CHEETAH_BOSS_WPM))).toBe(false);
+    expect(isAnimalUnlocked('dino', boss(TREX_BOSS_WPM))).toBe(true);
+    // A fast regular stage does not count
+    expect(isAnimalUnlocked('cheetah', { [firstStandard.id]: cleared(firstStandard.id, 99) })).toBe(false);
+    expect(ANIMALS.find((a) => a.id === 'dino')!.name.en).toBe('T-Rex');
+  });
+
+  it('reads boss speed from the session history too', () => {
+    const history = [
+      { passed: true, wpm: 70, lessonId: firstBoss.id } as never,
+      { passed: true, wpm: 90, lessonId: firstStandard.id } as never,
+      { passed: false, wpm: 99, lessonId: firstBoss.id } as never,
+    ];
+    expect(getBestBossWpm({}, history)).toBe(70);
+    expect(getMaxRecordedWpm({}, history)).toBe(90);
+  });
+
+  it('unlocks the panda by opening the sprite editor', () => {
+    expect(isAnimalUnlocked('panda', clearUpTo(9))).toBe(false);
+    expect(isAnimalUnlocked('panda', {}, false, [], true)).toBe(true);
   });
 });
 

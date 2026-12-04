@@ -189,7 +189,8 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
                   animal.id,
                   profile.lessonProgress,
                   unlockAll,
-                  profile.history
+                  profile.history,
+                  Boolean(profile.usedSpriteEditor)
                 );
                 const selected = profile.selectedAnimal === animal.id;
                 return (
@@ -208,7 +209,7 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
                     onClick={() => unlocked && onUpdateProfile({ selectedAnimal: animal.id })}
                   >
                     <AnimalAvatarSvg animal={animal.id} size={26} />
-                    <span>{animal.name[lang]}</span>
+                    <span>{animal.secret && !unlocked ? '???' : animal.name[lang]}</span>
                     {!unlocked && <Lock size={13} style={{ marginLeft: 'auto', opacity: 0.6 }} />}
                   </button>
                 );

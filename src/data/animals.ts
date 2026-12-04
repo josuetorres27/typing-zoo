@@ -1,159 +1,124 @@
-import { AnimalId, BiomeId, Language, LessonProgress, SessionRecord, WorldId } from '../types';
-import { LESSONS } from './curriculum';
+import { AnimalId, Language, LessonProgress, SessionRecord, WorldId } from '../types';
+import { FINAL_WORLD, LESSONS, WORLD_INFO } from './curriculum';
+
+/** How a companion joins the zoo */
+export type UnlockRule =
+  | { kind: 'starter' }
+  /** Clear every stage of this world */
+  | { kind: 'world'; world: WorldId }
+  /** Pass any boss stage (the last stage of a world) at this speed or faster */
+  | { kind: 'boss-wpm'; wpm: number }
+  /** Open the sprite editor once */
+  | { kind: 'editor' };
 
 export interface AnimalCharacter {
   id: AnimalId;
   emoji: string;
   name: Record<Language, string>;
+  /** Short label under the name once unlocked */
   habitatName: Record<Language, string>;
   tagline: Record<Language, string>;
   unlockRequirementText: Record<Language, string>;
-  requiredClearedWorld: WorldId | null;
-  bonusWpmUnlock?: number; // Special Easter-egg unlock (e.g. 40+ WPM unlocks Pixel T-Rex!)
-  bonusAccuracyUnlock?: number; // Secret unlock by precision (e.g. 98%+ accuracy unlocks the Owl)
-  homeWorld: WorldId;
-  biome: BiomeId;
+  unlock: UnlockRule;
+  /** Hidden as "???" until unlocked */
+  secret?: boolean;
   accentColor: string;
 }
 
+/** Speeds for the two speed secrets, reached in any boss stage */
+export const CHEETAH_BOSS_WPM = 45;
+export const TREX_BOSS_WPM = 65;
+
+const worldAnimal = (
+  id: AnimalId,
+  emoji: string,
+  world: WorldId,
+  name: Record<Language, string>,
+  tagline: Record<Language, string>
+): AnimalCharacter => {
+  const info = WORLD_INFO[world];
+  const previous = world > 1 ? WORLD_INFO[(world - 1) as WorldId] : null;
+  return {
+    id,
+    emoji,
+    name,
+    habitatName: info.name,
+    tagline,
+    unlockRequirementText: previous
+      ? { es: `Supera el mundo ${world - 1} (${previous.name.es})`, en: `Clear world ${world - 1} (${previous.name.en})` }
+      : { es: 'Inicial', en: 'Starter' },
+    unlock: world === 1 ? { kind: 'starter' } : { kind: 'world', world: (world - 1) as WorldId },
+    secret: info.secret,
+    accentColor: info.color,
+  };
+};
+
 export const ANIMALS: AnimalCharacter[] = [
+  worldAnimal('turtle', '🐢', 1, { es: 'Tortuga', en: 'Turtle' }, { es: 'Paso firme en la fila guía', en: 'Steady home row precision' }),
+  worldAnimal('toucan', '🐦', 2, { es: 'Tucán', en: 'Toucan' }, { es: 'Alcance ágil en la fila superior', en: 'Agile top-row flyer' }),
+  worldAnimal('kangaroo', '🦘', 3, { es: 'Canguro', en: 'Kangaroo' }, { es: 'Saltos limpios a la fila inferior', en: 'Clean hops to the bottom row' }),
+  worldAnimal('lion', '🦁', 4, { es: 'León', en: 'Lion' }, { es: 'Rey de las mayúsculas', en: 'King of capitals' }),
+  worldAnimal('owl', '🦉', 5, { es: 'Búho', en: 'Owl' }, { es: 'Guardián nocturno de las tildes', en: 'Night keeper of accents' }),
+  worldAnimal('zebra', '🦓', 6, { es: 'Cebra', en: 'Zebra' }, { es: 'Rayas de números y símbolos', en: 'Stripes of numbers and symbols' }),
+  worldAnimal('crocodile', '🐊', 7, { es: 'Cocodrilo', en: 'Crocodile' }, { es: 'Paciencia y palabras frecuentes', en: 'Patience and common words' }),
+  worldAnimal('bear', '🐻', 8, { es: 'Oso', en: 'Bear' }, { es: 'Ritmo parejo como la miel', en: 'Smooth rhythm like honey' }),
+  worldAnimal('hippo', '🦛', 9, { es: 'Hipopótamo', en: 'Hippo' }, { es: 'Calma por fuera, velocidad por dentro', en: 'Calm outside, fast inside' }),
   {
-    id: 'turtle',
-    emoji: '🐢',
-    name: { es: 'Tortuga', en: 'Turtle' },
-    habitatName: { es: 'Bosque', en: 'Forest' },
-    tagline: {
-      es: 'Paso firme en la Fila Guía',
-      en: 'Steady Home Row precision',
-    },
-    unlockRequirementText: {
-      es: 'Inicial',
-      en: 'Starter',
-    },
-    requiredClearedWorld: null,
-    homeWorld: 1,
-    biome: 'forest',
-    accentColor: '#16a34a',
+    ...worldAnimal('penguin', '🐧', 10, { es: 'Tux', en: 'Tux' }, { es: 'El pingüino hacker del Ártico', en: 'The hacker penguin of the Arctic' }),
+    unlockRequirementText: { es: 'Termina el juego', en: 'Finish the game' },
   },
   {
-    id: 'toucan',
-    emoji: '🦜',
-    name: { es: 'Tucán', en: 'Toucan' },
-    habitatName: { es: 'Selva', en: 'Jungle' },
-    tagline: {
-      es: 'Alcance ágil en la fila superior',
-      en: 'Agile top-row canopy flyer',
-    },
+    id: 'cheetah',
+    emoji: '🐆',
+    name: { es: 'Guepardo', en: 'Cheetah' },
+    habitatName: { es: `Récord ${CHEETAH_BOSS_WPM}+ PPM`, en: `${CHEETAH_BOSS_WPM}+ WPM record` },
+    tagline: { es: 'El más veloz de la sabana', en: 'The fastest of the savanna' },
     unlockRequirementText: {
-      es: 'Supera Hábitat 1 (Bosque)',
-      en: 'Clear Habitat 1 (Forest)',
+      es: `Supera un jefe a ${CHEETAH_BOSS_WPM}+ PPM`,
+      en: `Beat a boss stage at ${CHEETAH_BOSS_WPM}+ WPM`,
     },
-    requiredClearedWorld: 1,
-    homeWorld: 2,
-    biome: 'jungle',
-    accentColor: '#0d9488',
-  },
-  {
-    id: 'kangaroo',
-    emoji: '🦘',
-    name: { es: 'Canguro', en: 'Kangaroo' },
-    habitatName: { es: 'Desierto', en: 'Desert' },
-    tagline: {
-      es: 'Saltos limpios en fila inferior y Shift',
-      en: 'Desert hopper for bottom row & Shift',
-    },
-    unlockRequirementText: {
-      es: 'Supera Hábitat 2 (Selva)',
-      en: 'Clear Habitat 2 (Jungle)',
-    },
-    requiredClearedWorld: 2,
-    homeWorld: 3,
-    biome: 'desert',
-    accentColor: '#d97706',
-  },
-  {
-    id: 'penguin',
-    emoji: '🐧',
-    name: { es: 'Pingüino', en: 'Penguin' },
-    habitatName: { es: 'Polo Sur', en: 'South Pole' },
-    tagline: {
-      es: 'Deslizamiento veloz contrarreloj',
-      en: 'High-speed polar time-trial glider',
-    },
-    unlockRequirementText: {
-      es: 'Supera Hábitat 3 (Desierto)',
-      en: 'Clear Habitat 3 (Desert)',
-    },
-    requiredClearedWorld: 3,
-    homeWorld: 4,
-    biome: 'south-pole',
-    accentColor: '#0284c7',
-  },
-  {
-    id: 'lion',
-    emoji: '🦁',
-    name: { es: 'León', en: 'Lion' },
-    habitatName: { es: 'Rey del Zoo', en: 'Zoo King' },
-    tagline: {
-      es: 'Campeón de los 4 hábitats',
-      en: 'Champion of all 4 habitats',
-    },
-    unlockRequirementText: {
-      es: 'Supera Hábitat 4 (Polo Sur)',
-      en: 'Clear Habitat 4 (South Pole)',
-    },
-    requiredClearedWorld: 4,
-    homeWorld: 4,
-    biome: 'desert',
-    accentColor: '#ca8a04',
+    unlock: { kind: 'boss-wpm', wpm: CHEETAH_BOSS_WPM },
+    accentColor: '#e8a93c',
   },
   {
     id: 'dino',
     emoji: '🦖',
-    name: { es: 'Pixel T-Rex', en: 'Pixel T-Rex' },
-    habitatName: { es: 'Secreto 40+ PPM', en: 'Secret 40+ WPM' },
-    tagline: {
-      es: 'Leyenda retro desbloqueada por velocidad',
-      en: 'Retro desert runner unlocked by speed',
-    },
+    name: { es: 'T-Rex', en: 'T-Rex' },
+    habitatName: { es: `Leyenda ${TREX_BOSS_WPM}+ PPM`, en: `${TREX_BOSS_WPM}+ WPM legend` },
+    tagline: { es: 'Más rápido que el guepardo', en: 'Even faster than the cheetah' },
     unlockRequirementText: {
-      es: 'Alcanza 40+ PPM en cualquier nivel',
-      en: 'Reach 40+ WPM in any stage',
+      es: `Supera un jefe a ${TREX_BOSS_WPM}+ PPM`,
+      en: `Beat a boss stage at ${TREX_BOSS_WPM}+ WPM`,
     },
-    requiredClearedWorld: null,
-    bonusWpmUnlock: 40,
-    homeWorld: 3,
-    biome: 'desert',
+    unlock: { kind: 'boss-wpm', wpm: TREX_BOSS_WPM },
     accentColor: '#71717a',
   },
   {
-    id: 'owl',
-    emoji: '🦉',
-    name: { es: 'Búho', en: 'Owl' },
-    habitatName: { es: 'Secreto 98% precisión', en: 'Secret 98% accuracy' },
-    tagline: {
-      es: 'Guardián nocturno de la precisión',
-      en: 'Wise night keeper of accuracy',
-    },
-    unlockRequirementText: {
-      es: 'Supera un nivel con 98%+ de precisión',
-      en: 'Clear a stage with 98%+ accuracy',
-    },
-    requiredClearedWorld: null,
-    bonusAccuracyUnlock: 98,
-    homeWorld: 1,
-    biome: 'forest',
-    accentColor: '#6b4a3a',
+    id: 'panda',
+    emoji: '🐼',
+    name: { es: 'Panda', en: 'Panda' },
+    habitatName: { es: 'Taller de sprites', en: 'Sprite workshop' },
+    tagline: { es: 'El primo artista del oso', en: "The bear's artist cousin" },
+    unlockRequirementText: { es: 'Abre el taller de sprites', en: 'Open the sprite workshop' },
+    unlock: { kind: 'editor' },
+    accentColor: '#4a4a52',
   },
 ];
 
-export function isWorldCleared(
-  world: WorldId,
-  lessonProgress: Record<string, LessonProgress>
-): boolean {
+export function isWorldCleared(world: WorldId, lessonProgress: Record<string, LessonProgress>): boolean {
   const stagesInWorld = LESSONS.filter((l) => l.world === world);
   if (stagesInWorld.length === 0) return false;
   return stagesInWorld.every((stage) => Boolean(lessonProgress[stage.id]?.cleared));
+}
+
+/** World 1 is always open; every other world opens once the one before it is cleared */
+export function isWorldUnlocked(world: WorldId, lessonProgress: Record<string, LessonProgress>, unlockAll = false): boolean {
+  return unlockAll || world === 1 || isWorldCleared((world - 1) as WorldId, lessonProgress);
+}
+
+/** Clearing the final world finishes the game */
+export function isGameFinished(lessonProgress: Record<string, LessonProgress>): boolean {
+  return isWorldCleared(FINAL_WORLD, lessonProgress);
 }
 
 export function getWorldProgressCount(
@@ -165,10 +130,7 @@ export function getWorldProgressCount(
   return { cleared, total: stages.length };
 }
 
-export function getMaxRecordedWpm(
-  lessonProgress: Record<string, LessonProgress>,
-  history: SessionRecord[] = []
-): number {
+export function getMaxRecordedWpm(lessonProgress: Record<string, LessonProgress>, history: SessionRecord[] = []): number {
   let best = 0;
   for (const p of Object.values(lessonProgress)) {
     if (p.bestWpm > best) best = p.bestWpm;
@@ -179,16 +141,16 @@ export function getMaxRecordedWpm(
   return best;
 }
 
-export function getMaxRecordedAccuracy(
-  lessonProgress: Record<string, LessonProgress>,
-  history: SessionRecord[] = []
-): number {
+const BOSS_IDS = new Set(LESSONS.filter((l) => l.stageMode === 'boss').map((l) => l.id));
+
+/** Best speed in a passed boss stage, from saved progress or from the session history */
+export function getBestBossWpm(lessonProgress: Record<string, LessonProgress>, history: SessionRecord[] = []): number {
   let best = 0;
   for (const p of Object.values(lessonProgress)) {
-    if (p.cleared && p.bestAccuracy > best) best = p.bestAccuracy;
+    if (BOSS_IDS.has(p.lessonId) && p.cleared && p.bestWpm > best) best = p.bestWpm;
   }
   for (const h of history) {
-    if (h.passed && h.accuracy > best) best = h.accuracy;
+    if (h.passed && h.lessonId && BOSS_IDS.has(h.lessonId) && h.wpm > best) best = h.wpm;
   }
   return best;
 }
@@ -197,17 +159,20 @@ export function isAnimalUnlocked(
   animalId: AnimalId,
   lessonProgress: Record<string, LessonProgress>,
   unlockAll = false,
-  history: SessionRecord[] = []
+  history: SessionRecord[] = [],
+  usedSpriteEditor = false
 ): boolean {
   if (unlockAll) return true;
   const animal = ANIMALS.find((a) => a.id === animalId);
   if (!animal) return false;
-  if (animal.bonusWpmUnlock) {
-    return getMaxRecordedWpm(lessonProgress, history) >= animal.bonusWpmUnlock;
+  switch (animal.unlock.kind) {
+    case 'starter':
+      return true;
+    case 'world':
+      return isWorldCleared(animal.unlock.world, lessonProgress);
+    case 'boss-wpm':
+      return getBestBossWpm(lessonProgress, history) >= animal.unlock.wpm;
+    case 'editor':
+      return usedSpriteEditor;
   }
-  if (animal.bonusAccuracyUnlock) {
-    return getMaxRecordedAccuracy(lessonProgress, history) >= animal.bonusAccuracyUnlock;
-  }
-  if (animal.requiredClearedWorld === null) return true;
-  return isWorldCleared(animal.requiredClearedWorld, lessonProgress);
 }
