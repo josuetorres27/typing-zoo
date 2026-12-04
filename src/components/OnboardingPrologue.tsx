@@ -301,7 +301,7 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
                       width={k.w}
                       height={k.h}
                       rx="8"
-                      fill={isSpecialSpot ? '#f59e0b' : k.isHomeKey ? 'rgba(59,130,246,0.18)' : 'var(--surface-key)'}
+                      fill={isSpecialSpot ? '#e08a3c' : k.isHomeKey ? 'rgba(59,130,196,0.18)' : 'var(--surface-key)'}
                       stroke={isSpecialSpot ? '#ffffff' : 'var(--border-subtle)'}
                       strokeWidth={isSpecialSpot ? 2.5 : 1.2}
                     />
@@ -311,7 +311,7 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
                       textAnchor="middle"
                       fontSize={k.w > 70 ? '11' : '14'}
                       fontWeight="800"
-                      fill={isSpecialSpot ? '#0f172a' : 'var(--text-main)'}
+                      fill={isSpecialSpot ? '#2b2b2b' : 'var(--text-main)'}
                       fontFamily="JetBrains Mono, monospace"
                     >
                       {k.id === ' ' ? (lang === 'es' ? 'Espacio' : 'Space') : k.label.toUpperCase()}
@@ -322,7 +322,7 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
                         cy={k.cy}
                         r="26"
                         fill="none"
-                        stroke="#facc15"
+                        stroke="#f4c430"
                         strokeWidth="3"
                         className="svg-press-ripple"
                       />
@@ -391,7 +391,7 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
               {/* Eyes-On-Screen Badge during Substep 4 (Thumbs + Eyes Up) */}
               {handSubstep >= 4 && (
                 <g transform="translate(460, 14)">
-                  <rect x="-135" y="-12" width="270" height="24" rx="12" fill="#0f172a" stroke="#22c55e" strokeWidth="2" />
+                  <rect x="-135" y="-12" width="270" height="24" rx="12" fill="#2b2b2b" stroke="#5cb85c" strokeWidth="2" />
                   <text y="4" textAnchor="middle" fill="#4ade80" fontSize="11.5" fontWeight="800">
                     {lang === 'es' ? '👀 MIRA A LA PANTALLA · NUNCA AL TECLADO' : '👀 EYES ON SCREEN · NEVER LOOK DOWN'}
                   </text>
@@ -414,7 +414,7 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
                       rx="8"
                       fill={
                         isLocked
-                          ? '#22c55e'
+                          ? '#5cb85c'
                           : isCurrentTarget
                           ? fColor
                           : 'var(--surface-key)'
@@ -543,16 +543,16 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
               </span>
               <svg viewBox="0 0 240 165" className="mini-anim-svg">
                 {/* Top key R */}
-                <rect x="92" y="18" width="56" height="46" rx="9" fill={tick % 2 === 1 ? '#22c55e' : 'var(--surface-key)'} stroke="#22c55e" strokeWidth="2.5" />
+                <rect x="92" y="18" width="56" height="46" rx="9" fill={tick % 2 === 1 ? '#5cb85c' : 'var(--surface-key)'} stroke="#5cb85c" strokeWidth="2.5" />
                 <text x="120" y="47" textAnchor="middle" fontSize="18" fontWeight="800" fill="var(--text-main)" fontFamily="JetBrains Mono, monospace">
                   R
                 </text>
                 {/* Home key F• */}
-                <rect x="92" y="96" width="56" height="46" rx="9" fill="rgba(34,197,94,0.22)" stroke="#facc15" strokeWidth="2.5" />
+                <rect x="92" y="96" width="56" height="46" rx="9" fill="rgba(92,184,92,0.22)" stroke="#f4c430" strokeWidth="2.5" />
                 <text x="120" y="124" textAnchor="middle" fontSize="18" fontWeight="800" fill="var(--text-main)" fontFamily="JetBrains Mono, monospace">
                   F•
                 </text>
-                <path d="M 80 118 Q 62 78 82 42" fill="none" stroke="#facc15" strokeWidth="2.5" strokeDasharray="5 4" />
+                <path d="M 80 118 Q 62 78 82 42" fill="none" stroke="#f4c430" strokeWidth="2.5" strokeDasharray="5 4" />
                 <path d="M 160 42 Q 178 78 158 118" fill="none" stroke="#38bdf8" strokeWidth="2.5" strokeDasharray="5 4" />
                 {/* Animated Finger */}
                 <g
@@ -561,7 +561,7 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
                     transform: `translate(120px, ${tick % 2 === 1 ? 42 : 118}px)`,
                   }}
                 >
-                  <rect x="-12" y="-8" width="24" height="48" rx="12" fill="#22c55e" fillOpacity="0.65" stroke="#ffffff" strokeWidth="2" />
+                  <rect x="-12" y="-8" width="24" height="48" rx="12" fill="#5cb85c" fillOpacity="0.65" stroke="#ffffff" strokeWidth="2" />
                   <circle cx="0" cy="2" r="5.5" fill="#ffffff" />
                 </g>
               </svg>
@@ -633,7 +633,7 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
 
                 {/* Diagonal cross chord line */}
                 {tick % 2 === 0 ? (
-                  <line x1="65" y1="62" x2="165" y2="108" stroke="#facc15" strokeWidth="3" strokeDasharray="5 4" />
+                  <line x1="65" y1="62" x2="165" y2="108" stroke="#f4c430" strokeWidth="3" strokeDasharray="5 4" />
                 ) : (
                   <line x1="175" y1="62" x2="75" y2="108" stroke="#38bdf8" strokeWidth="3" strokeDasharray="5 4" />
                 )}
@@ -667,7 +667,7 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
                     <text x="58" y="80" textAnchor="middle" fontSize="22" fontWeight="800" fill="var(--text-main)">
                       ´
                     </text>
-                    <text x="58" y="36" textAnchor="middle" fontSize="11" fontWeight="800" fill="#facc15">
+                    <text x="58" y="36" textAnchor="middle" fontSize="11" fontWeight="800" fill="#f4c430">
                       ①
                     </text>
 
@@ -681,8 +681,8 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
                       width="56"
                       height="50"
                       rx="9"
-                      fill={tick % 3 === 1 ? '#22c55e' : 'var(--surface-key)'}
-                      stroke="#22c55e"
+                      fill={tick % 3 === 1 ? '#5cb85c' : 'var(--surface-key)'}
+                      stroke="#5cb85c"
                       strokeWidth="2.2"
                     />
                     <text x="158" y="79" textAnchor="middle" fontSize="20" fontWeight="800" fill="var(--text-main)" fontFamily="JetBrains Mono, monospace">
@@ -734,9 +734,9 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
                 🎯 {lang === 'es' ? 'Nodos Azules: Precisión' : 'Blue Stages: Accuracy'}
               </span>
               <svg viewBox="0 0 240 155" className="mini-anim-svg">
-                <circle cx="62" cy="78" r="22" fill="#22c55e" stroke="#ffffff" strokeWidth="3" />
+                <circle cx="62" cy="78" r="22" fill="#5cb85c" stroke="#ffffff" strokeWidth="3" />
                 <line x1="84" y1="78" x2="156" y2="78" stroke="#fef08a" strokeWidth="10" strokeLinecap="round" />
-                <circle cx="178" cy="78" r="22" fill={tick % 2 === 0 ? '#0ea5e9' : '#22c55e'} stroke="#ffffff" strokeWidth="3" />
+                <circle cx="178" cy="78" r="22" fill={tick % 2 === 0 ? '#0ea5e9' : '#5cb85c'} stroke="#ffffff" strokeWidth="3" />
                 <text x="120" y="42" textAnchor="middle" fill="#4ade80" fontSize="14" fontWeight="800" fontFamily="JetBrains Mono, monospace">
                   ≥ 90% ✓
                 </text>
@@ -752,7 +752,7 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
                 ⏱️ {lang === 'es' ? 'Nodos Ámbar/Jefe: Reloj' : 'Timer & Boss: Beat 00:00'}
               </span>
               <svg viewBox="0 0 240 155" className="mini-anim-svg">
-                <rect x="48" y="34" width="144" height="58" rx="12" fill="#0f172a" stroke="#f59e0b" strokeWidth="3" />
+                <rect x="48" y="34" width="144" height="58" rx="12" fill="#2b2b2b" stroke="#e08a3c" strokeWidth="3" />
                 <text x="120" y="71" textAnchor="middle" fill="#fbbf24" fontSize="24" fontWeight="800" fontFamily="JetBrains Mono, monospace">
                   00:{String(Math.max(4, 15 - (tick % 9))).padStart(2, '0')}
                 </text>
@@ -763,7 +763,7 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
                   width={36 + (tick % 5) * 27}
                   height="12"
                   rx="6"
-                  fill="#22c55e"
+                  fill="#5cb85c"
                 />
               </svg>
             </div>

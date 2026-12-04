@@ -501,7 +501,7 @@ export const LessonTutorialView: React.FC<LessonTutorialViewProps> = ({
               markerHeight="6"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#facc15" />
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f4c430" />
             </marker>
           </defs>
 
@@ -537,11 +537,11 @@ export const LessonTutorialView: React.FC<LessonTutorialViewProps> = ({
                   rx="8"
                   fill={
                     vState.wrong
-                      ? '#ef4444'
+                      ? '#c0392b'
                       : vState.active
                       ? fColor
                       : vState.anchorGlow
-                      ? 'rgba(59, 130, 246, 0.16)'
+                      ? 'rgba(59, 130, 196, 0.16)'
                       : 'var(--surface-key)'
                   }
                   stroke={vState.active ? '#ffffff' : 'var(--border-subtle)'}
@@ -581,7 +581,7 @@ export const LessonTutorialView: React.FC<LessonTutorialViewProps> = ({
                     width="16"
                     height="3"
                     rx="1.5"
-                    fill={vState.active ? '#ffffff' : '#facc15'}
+                    fill={vState.active ? '#ffffff' : '#f4c430'}
                   />
                 )}
 
@@ -592,7 +592,7 @@ export const LessonTutorialView: React.FC<LessonTutorialViewProps> = ({
                     cy={k.cy}
                     r="24"
                     fill="none"
-                    stroke={vState.wrong ? '#ef4444' : '#ffffff'}
+                    stroke={vState.wrong ? '#c0392b' : '#ffffff'}
                     strokeWidth="2.5"
                     className="svg-press-ripple"
                   />
@@ -607,7 +607,7 @@ export const LessonTutorialView: React.FC<LessonTutorialViewProps> = ({
               <path
                 d={activeReachArrow.path}
                 fill="none"
-                stroke="#facc15"
+                stroke="#f4c430"
                 strokeWidth="3.5"
                 strokeDasharray="6 4"
                 markerEnd="url(#reachArrowHead)"
@@ -706,8 +706,8 @@ export const LessonTutorialView: React.FC<LessonTutorialViewProps> = ({
                 width="88"
                 height="24"
                 rx="12"
-                fill="#0f172a"
-                stroke="#facc15"
+                fill="#2b2b2b"
+                stroke="#f4c430"
                 strokeWidth="2"
               />
               <text
