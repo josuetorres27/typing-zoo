@@ -172,7 +172,14 @@ describe('checkNewAchievements', () => {
   it('unlocks the grand champion when every stage is cleared', () => {
     const all = Object.fromEntries(LESSONS.map((l) => [l.id, cleared(l.id, 3)]));
     const unlocked = checkNewAchievements({ ...createDefaultProfile(), lessonProgress: all }, session());
-    expect(unlocked).toEqual(expect.arrayContaining(['grand-champion', 'three-stars-5']));
+    expect(unlocked).toEqual(expect.arrayContaining(['grand-champion', 'arctic-hacker', 'three-stars-5']));
+  });
+
+  it('crowns the champion at the end of world 9, before the secret Arctic', () => {
+    const main = Object.fromEntries(LESSONS.filter((l) => l.world <= 9).map((l) => [l.id, cleared(l.id, 3)]));
+    const unlocked = checkNewAchievements({ ...createDefaultProfile(), lessonProgress: main }, session());
+    expect(unlocked).toContain('grand-champion');
+    expect(unlocked).not.toContain('arctic-hacker');
   });
 
   it('only unlocks achievements that exist', () => {

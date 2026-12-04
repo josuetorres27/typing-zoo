@@ -8,7 +8,7 @@ import {
   UserProfileState,
 } from '../types';
 import { LESSONS } from '../data/curriculum';
-import { ANIMALS } from '../data/animals';
+import { ANIMALS, isGameFinished, isWorldCleared } from '../data/animals';
 import { resolveInitialLanguage } from '../i18n';
 
 const STORAGE_KEY = 'typingzoo_profile_v1';
@@ -61,7 +61,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     id: 'first-step',
     icon: '🐢',
-    title: { es: '¡Primer Paso en el Bosque!', en: 'First Step in the Forest!' },
+    title: { es: '¡Primer Paso en el Patio!', en: 'First Step in the Backyard!' },
     description: { es: 'Supera tu primer nivel en el mapa del Zoo', en: 'Clear your first stage on the Zoo map' },
   },
   {
@@ -73,8 +73,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     id: 'boss-slayer',
     icon: '🦜',
-    title: { es: 'Nuevo Hábitat Desbloqueado', en: 'New Habitat Unlocked' },
-    description: { es: 'Completa un hábitat entero y desbloquea un nuevo animal', en: 'Clear a full habitat world and unlock a new animal' },
+    title: { es: 'Nuevo Mundo Desbloqueado', en: 'New World Unlocked' },
+    description: { es: 'Vence a un jefe y desbloquea un nuevo mundo y su animal', en: 'Beat a boss to unlock a new world and its animal' },
   },
   {
     id: 'sniper-98',
@@ -90,8 +90,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   },
   {
     id: 'speed-65',
-    icon: '🐧',
-    title: { es: 'Deslizamiento Glacial (65+ PPM)', en: 'Glacial Glide (65+ WPM)' },
+    icon: '🦖',
+    title: { es: 'Velocidad Jurásica (65+ PPM)', en: 'Jurassic Speed (65+ WPM)' },
     description: { es: 'Alcanza 65 PPM o más con buena precisión', en: 'Reach 65+ WPM in a completed run' },
   },
   {
@@ -116,7 +116,13 @@ export const ACHIEVEMENTS: Achievement[] = [
     id: 'grand-champion',
     icon: '🦁',
     title: { es: 'Rey del Typing Zoo', en: 'King of the Zoo' },
-    description: { es: 'Supera los 4 hábitats y desbloquea al León Dorado', en: 'Clear all 4 habitats and unlock the Golden Lion' },
+    description: { es: 'Supera los 9 mundos y termina el juego', en: 'Clear all 9 worlds and finish the game' },
+  },
+  {
+    id: 'arctic-hacker',
+    icon: '🐧',
+    title: { es: 'Hacker del Ártico', en: 'Arctic Hacker' },
+    description: { es: 'Supera el mundo secreto de Tux', en: "Clear Tux's secret world" },
   },
 ];
 
@@ -339,8 +345,11 @@ export function checkNewAchievements(
   if (!has('smart-trainer') && session.passed && session.mode === 'smart-drill') {
     newlyUnlocked.push('smart-trainer');
   }
-  if (!has('grand-champion') && clearedCount >= LESSONS.length) {
+  if (!has('grand-champion') && isGameFinished(state.lessonProgress)) {
     newlyUnlocked.push('grand-champion');
+  }
+  if (!has('arctic-hacker') && isWorldCleared(10, state.lessonProgress)) {
+    newlyUnlocked.push('arctic-hacker');
   }
 
   return newlyUnlocked;
