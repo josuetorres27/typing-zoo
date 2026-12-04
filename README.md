@@ -6,10 +6,10 @@
 [![Audio](https://img.shields.io/badge/Audio-Web%20Audio%20API-orange?style=flat-square)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
 [![i18n](https://img.shields.io/badge/i18n-ES%20%7C%20EN-purple?style=flat-square)](#languages-and-keyboard-layouts)
 [![CI](https://img.shields.io/github/actions/workflow/status/josuetorres27/typing-zoo/ci.yml?style=flat-square&logo=githubactions&logoColor=white&label=CI)](https://github.com/josuetorres27/typing-zoo/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/Tests-125%20Passing-success?style=flat-square&logo=vitest&logoColor=white)](#test)
+[![Tests](https://img.shields.io/badge/Tests-163%20Passing-success?style=flat-square&logo=vitest&logoColor=white)](#test)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](https://opensource.org/licenses/MIT)
 
-A gamified touch typing game where the student travels across a zoo map, one habitat at a time, learning the keyboard row by row. Every stage teaches a few new keys, and clearing a habitat unlocks a new animal companion.
+A gamified touch typing game where the student travels across a zoo map, one world at a time, learning the keyboard row by row. Every stage teaches a few new keys, and every world has its own animal companion.
 
 The game is written in Spanish with a full English translation, supports the Latin American Spanish, Spain Spanish and US English keyboard layouts, and keeps all progress on the player's own device with no account or backend.
 
@@ -17,18 +17,24 @@ The game is written in Spanish with a full English translation, supports the Lat
 
 ## The Zoo Map
 
-The overworld map has four habitats with 16 stages. Each habitat ends with a boss stage that unlocks the next one and its animal.
+The zoo has nine worlds with 35 stages, plus a secret tenth one. Each world has its own biome and animal, and ends with a boss stage that opens the next world and unlocks its animal. The map shows one world at a time, with a tab per world.
 
-- **Habitat 1 · Emerald Forest:** The home row, starting with the bumps on `F` and `J` and finishing with `G` and `H` against the Guardian Oak. Unlocks the Toucan.
-- **Habitat 2 · Tropical Jungle:** The top row (`E`, `I`, `R`, `U`, `W`, `O`, then `Q`, `P`, `T`, `Y` at the Jungle Temple). Unlocks the Kangaroo.
-- **Habitat 3 · Golden Desert:** The bottom row and punctuation, capitals with the opposite `Shift`, and accents and symbols at the Golden Pyramid. Unlocks the Penguin.
-- **Habitat 4 · Glacial South Pole:** The number row, a fluency run and the Polar Citadel grandmaster stage. Unlocks the Golden Lion.
+1. **Backyard:** The home row, from the bumps on `F` and `J` to `G` and `H`. Played with the Turtle, the starter.
+2. **Tropical Jungle:** The top row. Unlocks the Toucan.
+3. **Outback Scrubland:** The bottom row. Unlocks the Kangaroo.
+4. **Egyptian Desert:** Capitals with the opposite `Shift`, and `?`, `!` and `;`. Unlocks the Lion.
+5. **Night Tundra:** Accents, quotes and hyphens. Unlocks the Owl.
+6. **Savanna:** The number row and `$`, `%` and `/`. Unlocks the Zebra.
+7. **Swamp:** Letter pairs and common words. Unlocks the Crocodile.
+8. **Forest:** Rhythm and sentences. Unlocks the Bear.
+9. **River & Pond:** Long texts and speed, ending with the final boss. Unlocks the Hippo.
+10. **Secret Arctic:** Hidden until the game is finished. Linux commands and code among the ice and the computers, with Tux.
 
 Every stage is one of three types:
 
 - **Standard:** Type the exercises above the minimum accuracy.
 - **Time Trial:** Finish before the countdown reaches `00:00`.
-- **Boss:** A timed stage that closes the habitat.
+- **Boss:** A timed stage that closes the world.
 
 Each stage has a target speed (from 16 WPM in the first stage upward) and a minimum accuracy (88% to 91%+). Clearing it gives one to three stars depending on speed and accuracy, plus XP and coins.
 
@@ -52,12 +58,17 @@ Each stage has a target speed (from 16 WPM in the first stage upward) and a mini
 
 - **XP and Ranks:** Seven ranks, from Beginner to Grand Legend.
 - **Streaks and Daily Goal:** Days in a row and minutes typed today.
-- **Achievements:** Ten achievements, such as Laser Accuracy (98%+), Unstoppable x50 Combo, Glacial Glide (65+ WPM) and King of the Zoo.
+- **Achievements:** Eleven achievements, such as Laser Accuracy (98%+), Unstoppable x50 Combo, Jurassic Speed (65+ WPM), King of the Zoo and Arctic Hacker.
 - **Stats View:** Session history, best WPM, average accuracy and the eight weakest keys.
 
 ### Animal Companions
 
-Seven companions: the Turtle (starter), the Toucan, the Kangaroo, the Penguin and the Golden Lion (one per habitat), plus two secret ones: the Pixel T-Rex for reaching 40+ WPM and the Owl for clearing a stage with 98%+ accuracy.
+Thirteen companions:
+
+- **One per world:** the Turtle (starter), Toucan, Kangaroo, Lion, Owl, Zebra, Crocodile, Bear and Hippo. Each one unlocks when the world before it is cleared.
+- **Tux:** unlocks when the game is finished and opens the secret Arctic.
+- **Cheetah and T-Rex:** for speed on any boss stage, 45+ WPM for the Cheetah and 65+ WPM for the T-Rex.
+- **Panda:** the Bear's black-and-white cousin, unlocked by opening the sprite editor for the first time.
 
 ### Look and Sound
 
@@ -67,13 +78,14 @@ Seven companions: the Turtle (starter), the Toucan, the Kangaroo, the Penguin an
 
 ### Sprite Editor
 
-A small Piskel-style pixel editor for drawing and tweaking the game's sprites, at `/#editor` (for example `http://localhost:5173/#editor`). It is not linked from the game yet and loads as its own chunk, so players never download it.
+A small Piskel-style pixel editor for drawing and tweaking the game's sprites, at `/#editor` (for example `http://localhost:5173/#editor`), linked from the companion bar as the Sprite Workshop. It loads as its own chunk, so players who never open it never download it.
 
-- Open any companion, sketch, scenery piece or icon, or start a blank 16×16 canvas (4 to 32 pixels per side).
+- Open any companion, scenery piece or icon, or start a blank 16×16 canvas (4 to 32 pixels per side).
 - Pencil, eraser, bucket fill and color picker, a mirror mode for symmetric animals, flip, and undo/redo (`B`, `E`, `G`, `I`, `M`, `Ctrl+Z`, `Ctrl+Y`).
 - Edit the palette with a color picker or the zoo colors. It warns when a sprite goes over the four-color style rule, counting the outline.
 - Preview the sprite at its in-game size on day and night backgrounds, and as a locked silhouette.
 - Save drafts in the browser under "My sprites", copy the code ready to paste into `PIXEL_GRIDS`, `SCENERY` or `ICONS`, paste code back in, or download a PNG.
+- **Save to the game:** while running `npm run dev`, this button writes the sprite straight back into `AnimalSprite.tsx` or `PixelArt.tsx`, and the game reloads with it. The change is a normal code change you can review and commit. It does nothing in the production build.
 
 ### Languages and Keyboard Layouts
 
@@ -96,7 +108,8 @@ typing-zoo/
 │   ├── components/
 │   │   ├── TitleScreen.tsx
 │   │   ├── OnboardingPrologue.tsx
-│   │   ├── OverworldMap.tsx     # The zoo map with the four habitats
+│   │   ├── OverworldMap.tsx     # The zoo map, one world at a time
+│   │   ├── worldScenes.ts       # Scenery and landmarks for each world
 │   │   ├── LessonTutorialView.tsx
 │   │   ├── TypingArena.tsx      # Typing engine, timer, combo and results
 │   │   ├── VisualKeyboard.tsx   # On-screen keyboard and finger guide
@@ -108,12 +121,11 @@ typing-zoo/
 │   │   ├── SettingsDialog.tsx
 │   │   └── LanguageSwitch.tsx
 │   ├── data/
-│   │   ├── curriculum.ts        # Habitats, stages and exercises (ES/EN)
+│   │   ├── curriculum.ts        # Worlds, stages and exercises (ES/EN)
 │   │   ├── data.test.ts         # Curriculum, keyboard, animal and translation checks
 │   │   ├── tutorials.ts
 │   │   ├── keyboards.ts         # ES-LATAM, ES-Spain and EN-US layouts
-│   │   ├── animals.ts
-│   │   └── spriteDrafts.ts      # Animal sketches not in the game yet
+│   │   └── animals.ts           # Companions and how each one unlocks
 │   ├── utils/
 │   │   ├── gamification.ts      # Stars, XP, ranks, achievements, saved profile
 │   │   ├── gamification.test.ts
@@ -121,6 +133,8 @@ typing-zoo/
 │   │   ├── adaptive.test.ts
 │   │   ├── spriteEditor.ts      # Painting, fill, resize and code export for the editor
 │   │   ├── spriteEditor.test.ts # Editor helpers and checks over every sprite
+│   │   ├── spriteSource.ts      # Writes an edited sprite back into its source file
+│   │   ├── spriteSource.test.ts
 │   │   └── sound.ts             # Web Audio key sounds
 │   └── i18n/
 │       ├── index.ts
@@ -128,7 +142,7 @@ typing-zoo/
 ├── firebase.json                # Firebase Hosting config for dist/ (no project linked yet)
 ├── package.json
 ├── tsconfig.json
-└── vite.config.ts             # Vite build and Vitest settings
+└── vite.config.ts             # Vite build, Vitest settings and the dev-only sprite save endpoint
 ```
 
 ---
@@ -164,7 +178,7 @@ npm run preview
 
 ### Test
 
-Run the 125 unit tests once, or keep them running while you edit:
+Run the 163 unit tests once, or keep them running while you edit:
 
 ```bash
 npm test
