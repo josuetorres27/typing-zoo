@@ -11,26 +11,26 @@ import { OUTLINE, PixelArt, PixelGrid, WHITE, YELLOW } from './PixelArt';
  * silhouette in the theme's pixel ink.
  */
 const PIXEL_GRIDS: Record<AnimalId, PixelGrid> = {
-  // Pixel T-Rex: charcoal body with a white eye highlight
+  // Pixel T-Rex: charcoal runner with a big boxy head, a square white eye, a tiny arm and one leg raised
   dino: {
     palette: { K: OUTLINE, D: '#5b5b63', W: WHITE },
     rows: [
-      '......KKKKKKKK..',
-      '.....KDDDDDDDDK.',
-      '.....KDWKDDDDDDK',
-      '.....KDKKDDDDDDK',
-      '.....KDDDDDDDDDK',
-      '.....KDDDDDKKKKK',
-      '.....KDDDDDDDK..',
+      '.......KKKKKKKK.',
+      '......KDDDDDDDDK',
+      '......KDWDDDDDDK',
+      '......KDDDDDDDDK',
+      '......KDDDDDDDDK',
+      '......KDDDDKKKKK',
+      '......KDDDDDDK..',
       'K....KDDDDKKK...',
-      'KK..KDDDDDKKK...',
-      'KDKKDDDDDDK.K...',
-      'KDDDDDDDDDK.....',
-      '.KDDDDDDDDK.....',
-      '..KKDDDDDK......',
-      '....KDKKDK......',
-      '....KDK.KDK.....',
-      '....KKK.KKK.....',
+      'KK..KDDDDDDDDK..',
+      'KDKKDDDDDDDKDK..',
+      'KDDDDDDDDDDKKK..',
+      '.KDDDDDDDDDK....',
+      '..KKDDDDDDK.....',
+      '....KDDKKDDK....',
+      '....KDDK.KKK....',
+      '....KKKK........',
     ],
   },
 
