@@ -12,19 +12,16 @@ import { evaluateStageAttempt, RankInfo } from '../utils/gamification';
 import { useTranslations } from '../i18n';
 import { soundEngine } from '../utils/sound';
 import { VisualKeyboard } from './VisualKeyboard';
+import { PixelIcon } from './PixelArt';
 import {
   ArrowRight,
   BookOpen,
   Clock,
   Eye,
   FileText,
-  Flame,
   Hand,
   Map as MapIcon,
   RotateCcw,
-  Star,
-  Trophy,
-  XCircle,
 } from 'lucide-react';
 
 export type PracticeSubMode = 'quotes' | 'words-25' | 'timer-30' | 'code';
@@ -493,7 +490,7 @@ export const TypingArena: React.FC<TypingArenaProps> = ({
             <span className="metric-value">{liveWpm}</span>
             {combo >= 15 && (
               <span className="combo-pill" title="Combo">
-                <Flame size={13} /> x{combo}
+                <PixelIcon id="flame" size={13} /> x{combo}
               </span>
             )}
           </div>
@@ -631,21 +628,21 @@ export const TypingArena: React.FC<TypingArenaProps> = ({
                 <>
                   <div className="result-stars-row">
                     {[1, 2, 3].map((n) => (
-                      <Star
+                      <PixelIcon
                         key={n}
+                        id="star"
                         size={30}
-                        className={n <= finishedResult.record.stars ? 'star-earned' : 'star-empty'}
-                        fill={n <= finishedResult.record.stars ? '#facc15' : 'none'}
+                        mono={n <= finishedResult.record.stars ? undefined : 'var(--border-subtle)'}
                       />
                     ))}
                   </div>
                   <h3>
-                    <Trophy size={22} className="icon-gold" /> {t.res_stage_cleared}
+                    <PixelIcon id="trophy" size={22} /> {t.res_stage_cleared}
                   </h3>
                 </>
               ) : (
                 <h3>
-                  <XCircle size={22} className="icon-danger" />{' '}
+                  <PixelIcon id="cross" size={18} />{' '}
                   {finishedResult.record.failedReason === 'timeout'
                     ? t.res_timeout
                     : `${t.res_low_accuracy} (≥ ${lesson?.minAccuracy ?? 80}%)`}

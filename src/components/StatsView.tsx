@@ -3,7 +3,8 @@ import { UserProfileState } from '../types';
 import { ACHIEVEMENTS, getRankInfo } from '../utils/gamification';
 import { analyzeWeakKeys } from '../utils/adaptive';
 import { useTranslations } from '../i18n';
-import { Award, Flame, Sparkles, Target, TrendingUp, Zap } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
+import { PixelIcon } from './PixelArt';
 
 interface StatsViewProps {
   profile: UserProfileState;
@@ -33,7 +34,7 @@ export const StatsView: React.FC<StatsViewProps> = ({ profile, onStartSmartDrill
       <div className="stats-kpi-grid">
         <div className="stat-panel-card">
           <div className="stat-panel-head">
-            <TrendingUp size={18} className="icon-blue" />
+            <PixelIcon id="bolt" />
             <span>{t.stats_best_speed}</span>
           </div>
           <div className="stat-big-num">
@@ -46,7 +47,7 @@ export const StatsView: React.FC<StatsViewProps> = ({ profile, onStartSmartDrill
 
         <div className="stat-panel-card">
           <div className="stat-panel-head">
-            <Target size={18} className="icon-emerald" />
+            <PixelIcon id="target" />
             <span>{t.stats_avg_accuracy}</span>
           </div>
           <div className="stat-big-num">{avgAccuracy}%</div>
@@ -57,7 +58,7 @@ export const StatsView: React.FC<StatsViewProps> = ({ profile, onStartSmartDrill
 
         <div className="stat-panel-card">
           <div className="stat-panel-head">
-            <Flame size={18} className="icon-gold" />
+            <PixelIcon id="flame" />
             <span>{t.stats_daily_goal}</span>
           </div>
           <div className="stat-big-num">
@@ -78,7 +79,7 @@ export const StatsView: React.FC<StatsViewProps> = ({ profile, onStartSmartDrill
           <div className="panel-flex-between">
             <div>
               <h3>
-                <Zap size={18} className="icon-gold" /> {t.stats_weak_keys_title}
+                <PixelIcon id="keycap" /> {t.stats_weak_keys_title}
               </h3>
               <p className="stat-sub-note">{t.stats_weak_keys_sub}</p>
             </div>
@@ -110,7 +111,7 @@ export const StatsView: React.FC<StatsViewProps> = ({ profile, onStartSmartDrill
 
         <div className="stat-panel-card">
           <h3>
-            <Award size={18} className="icon-emerald" /> {t.stats_achievements_title} (
+            <PixelIcon id="medal" /> {t.stats_achievements_title} (
             {profile.unlockedAchievements.length}/{ACHIEVEMENTS.length})
           </h3>
           <div className="achievements-list">
