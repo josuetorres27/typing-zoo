@@ -10,7 +10,7 @@ import { OUTLINE, PixelArt, PixelGrid, WHITE, YELLOW } from './PixelArt';
  * palette, and '.' is transparent. Locked animals (`monoOnly`) render as a plain
  * silhouette in the theme's pixel ink.
  */
-const PIXEL_GRIDS: Record<AnimalId, PixelGrid> = {
+export const PIXEL_GRIDS: Record<AnimalId, PixelGrid> = {
   // Pixel T-Rex: charcoal body with a big boxy head, a square white eye, a tiny arm and two standing legs
   dino: {
     palette: { K: OUTLINE, D: '#5b5b63', W: WHITE },
