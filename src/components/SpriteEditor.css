@@ -1,0 +1,496 @@
+/* Sprite editor (#editor), loaded with the editor's lazy chunk */
+.editor-page {
+  min-height: 100vh;
+  background: var(--bg-page);
+  color: var(--text-main);
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.editor-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1440px;
+  margin: 0 auto 16px;
+}
+
+.editor-top a {
+  text-decoration: none;
+}
+
+.editor-title {
+  font-family: 'Silkscreen', monospace;
+  font-size: 1.15rem;
+  margin: 0;
+  text-align: center;
+}
+
+.editor-title span {
+  color: var(--zoo-green-text);
+}
+
+.editor-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 320px;
+  gap: 16px;
+  max-width: 1440px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.editor-panel {
+  background: var(--surface-card);
+  border: 3px solid var(--pixel-ink);
+  box-shadow: 4px 4px 0 var(--pixel-shadow);
+  padding: 14px;
+  min-width: 0;
+}
+
+.editor-panel h2 {
+  font-family: 'Silkscreen', monospace;
+  font-size: 0.9rem;
+  margin: 0 0 10px;
+}
+
+.editor-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.editor-panel-head h2 {
+  margin: 0;
+}
+
+.editor-page .btn-ghost-back.compact {
+  padding: 5px 9px;
+  font-size: 0.76rem;
+}
+
+.editor-page .btn-ghost-back:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.editor-muted {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  margin: 8px 0 6px;
+}
+
+/* Library */
+.editor-library {
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  position: sticky;
+  top: 16px;
+}
+
+.editor-lib-group h3 {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 14px 0 6px;
+}
+
+.editor-lib-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.editor-lib-item {
+  position: relative;
+}
+
+.editor-lib-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 2px 4px;
+  background: var(--surface-elevated);
+  border: 2px solid var(--border-subtle);
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 0.62rem;
+}
+
+.editor-lib-btn span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-lib-btn:hover {
+  border-color: var(--pixel-ink);
+}
+
+.editor-lib-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  background: var(--zoo-red);
+  color: #fbfbf7;
+  border: 2px solid #2b2b2b;
+  cursor: pointer;
+}
+
+/* Stage */
+.editor-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.editor-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.editor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.editor-field input {
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-main);
+  background: var(--surface-elevated);
+  border: 2px solid var(--pixel-ink);
+  padding: 6px 8px;
+  width: 64px;
+  border-radius: 0;
+}
+
+.editor-field.editor-name {
+  flex: 1 1 160px;
+}
+
+.editor-field.editor-name input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.editor-field.editor-zoom input {
+  width: 120px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--zoo-green);
+}
+
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.editor-tool {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: var(--surface-card);
+  color: var(--pixel-ink);
+  border: 2px solid var(--pixel-ink);
+  box-shadow: 2px 2px 0 var(--pixel-shadow);
+  cursor: pointer;
+}
+
+.editor-tool.small {
+  width: 32px;
+  height: 32px;
+}
+
+.editor-tool:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+}
+
+.editor-tool.active {
+  background: var(--zoo-yellow);
+  color: #2b2b2b;
+  border-color: #2b2b2b;
+}
+
+.editor-tool:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.editor-sep {
+  width: 2px;
+  height: 28px;
+  background: var(--border-subtle);
+  margin: 0 4px;
+}
+
+.editor-canvas-wrap {
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  padding: 8px;
+  background: var(--surface-elevated);
+  border: 2px dashed var(--border-subtle);
+}
+
+.editor-canvas {
+  display: block;
+  border: 3px solid var(--pixel-ink);
+  image-rendering: pixelated;
+  touch-action: none;
+  cursor: crosshair;
+  max-width: 100%;
+  height: auto;
+}
+
+.editor-canvas.tool-fill,
+.editor-canvas.tool-picker {
+  cursor: cell;
+}
+
+.editor-notice {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--surface-elevated);
+  border-left: 5px solid var(--zoo-blue);
+}
+
+/* Side */
+.editor-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.editor-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--zoo-green-text);
+}
+
+.editor-count.over {
+  color: var(--zoo-red-text);
+}
+
+.editor-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.editor-swatch {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 3px solid var(--pixel-ink);
+  cursor: pointer;
+}
+
+.editor-swatch span {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  min-width: 14px;
+  padding: 0 2px;
+  font-family: 'Silkscreen', monospace;
+  font-size: 0.6rem;
+  line-height: 14px;
+  background: var(--surface-card);
+  color: var(--text-main);
+  border: 2px solid var(--pixel-ink);
+}
+
+.editor-swatch.active {
+  outline: 3px solid var(--zoo-yellow);
+  outline-offset: 2px;
+}
+
+.editor-color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.editor-color-row input[type='color'] {
+  width: 40px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid var(--pixel-ink);
+  background: none;
+  cursor: pointer;
+}
+
+.editor-color-row code {
+  flex: 1;
+  font-size: 0.8rem;
+}
+
+.editor-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.editor-quick button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid var(--pixel-ink);
+  cursor: pointer;
+}
+
+.editor-warning {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-main);
+  background: var(--surface-elevated);
+  border-left: 5px solid var(--zoo-red);
+}
+
+.editor-previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.editor-preview {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border: 2px solid var(--pixel-ink);
+}
+
+.editor-preview.day {
+  background: #f7f3e6;
+}
+
+.editor-preview.night {
+  background: #1c1f24;
+}
+
+.editor-preview figcaption {
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #6e6e6e;
+}
+
+.editor-preview.night figcaption {
+  color: #9ca3af;
+}
+
+.editor-code {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: var(--text-main);
+  background: var(--surface-elevated);
+  border: 2px solid var(--pixel-ink);
+  padding: 8px;
+  resize: vertical;
+  margin-bottom: 10px;
+  border-radius: 0;
+}
+
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.editor-png {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.editor-png select {
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--text-main);
+  background: var(--surface-card);
+  border: 2px solid var(--pixel-ink);
+  border-radius: 0;
+}
+
+@media (max-width: 1100px) {
+  .editor-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+  .editor-library {
+    position: static;
+    max-height: 620px;
+  }
+  .editor-side {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .editor-page {
+    padding: 12px;
+  }
+  .editor-top .back-label {
+    display: none;
+  }
+  .editor-title {
+    font-size: 0.9rem;
+  }
+  .editor-layout {
+    grid-template-columns: 1fr;
+  }
+  .editor-library {
+    position: static;
+    max-height: 260px;
+    order: 2;
+  }
+  .editor-stage {
+    order: 1;
+  }
+  .editor-side {
+    order: 3;
+    display: flex;
+  }
+  .editor-lib-grid {
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  }
+}
