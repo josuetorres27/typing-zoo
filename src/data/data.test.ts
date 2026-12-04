@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { I18N } from '../i18n/translations';
 import { KeyboardLayoutId, LessonProgress, WorldId } from '../types';
-import { ANIMALS, getMaxRecordedWpm, getWorldProgressCount, isAnimalUnlocked, isWorldCleared } from './animals';
+import {
+  ANIMALS,
+  getMaxRecordedAccuracy,
+  getMaxRecordedWpm,
+  getWorldProgressCount,
+  isAnimalUnlocked,
+  isWorldCleared,
+} from './animals';
 import { LESSONS, WORLD_INFO, getLessonNewKeys, getLessonText, stripAccents } from './curriculum';
 import { KEYBOARD_LAYOUTS, resolveCharToKeys } from './keyboards';
 
@@ -147,6 +154,15 @@ describe('animals and habitats', () => {
     expect(isAnimalUnlocked('dino', { x: cleared('x', 39) })).toBe(false);
     expect(isAnimalUnlocked('dino', { x: cleared('x', 40) })).toBe(true);
     expect(getMaxRecordedWpm({}, [{ passed: true, wpm: 55 } as never, { passed: false, wpm: 90 } as never])).toBe(55);
+  });
+
+  it('unlocks the owl at 98% accuracy, from a cleared stage or from a passed session', () => {
+    expect(isAnimalUnlocked('owl', { x: { ...cleared('x'), bestAccuracy: 97 } })).toBe(false);
+    expect(isAnimalUnlocked('owl', { x: { ...cleared('x'), bestAccuracy: 98 } })).toBe(true);
+    expect(isAnimalUnlocked('owl', { x: { ...cleared('x'), cleared: false, bestAccuracy: 100 } })).toBe(false);
+    expect(
+      getMaxRecordedAccuracy({}, [{ passed: true, accuracy: 99 } as never, { passed: false, accuracy: 100 } as never])
+    ).toBe(99);
   });
 
   it('has a reward animal for every habitat', () => {
