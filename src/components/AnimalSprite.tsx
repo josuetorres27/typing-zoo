@@ -151,6 +151,29 @@ const PIXEL_GRIDS: Record<AnimalId, { palette: Record<string, string>; rows: str
       '...KKKKKKKKKK...',
     ],
   },
+
+  // Owl: brown feathers, big white eyes and belly, yellow beak and feet
+  owl: {
+    palette: { K: OUTLINE, B: '#6b4a3a', W: WHITE, Y: YELLOW },
+    rows: [
+      '................',
+      '..KK........KK..',
+      '..KBKKKKKKKKBK..',
+      '..KBBBBBBBBBBK..',
+      '.KBWWWBBBBWWWBK.',
+      '.KBWKWBBBBWKWBK.',
+      '.KBWWWBYYBWWWBK.',
+      '.KBBBBBYYBBBBBK.',
+      'KBBBBBBBBBBBBBBK',
+      'KBBBBWWWWWWBBBBK',
+      'KBBBWWWWWWWWBBBK',
+      '.KBBWWWWWWWWBBK.',
+      '..KBBWWWWWWBBK..',
+      '...KKKKKKKKKK...',
+      '....YYY..YYY....',
+      '................',
+    ],
+  },
 };
 
 export const AnimalMapGraphic: React.FC<{ animal: AnimalId; monoOnly?: boolean }> = ({

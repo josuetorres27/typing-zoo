@@ -776,8 +776,8 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
               <div className="zoo-unlock-preview-box">
                 <AnimalAvatarSvg
                   animal={
-                    (['turtle', 'toucan', 'kangaroo', 'penguin', 'lion', 'dino'] as const)[
-                      tick % 6
+                    (['turtle', 'toucan', 'kangaroo', 'penguin', 'lion', 'dino', 'owl'] as const)[
+                      tick % 7
                     ]
                   }
                   size={74}

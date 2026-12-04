@@ -2,7 +2,7 @@ export type Language = 'es' | 'en';
 
 export type KeyboardLayoutId = 'es-latam' | 'es-spain' | 'en-us';
 
-export type AnimalId = 'turtle' | 'toucan' | 'kangaroo' | 'penguin' | 'lion' | 'dino';
+export type AnimalId = 'turtle' | 'toucan' | 'kangaroo' | 'penguin' | 'lion' | 'dino' | 'owl';
 
 export type BiomeId = 'forest' | 'jungle' | 'desert' | 'south-pole';
 

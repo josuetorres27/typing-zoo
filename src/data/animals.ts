@@ -10,6 +10,7 @@ export interface AnimalCharacter {
   unlockRequirementText: Record<Language, string>;
   requiredClearedWorld: WorldId | null;
   bonusWpmUnlock?: number; // Special Easter-egg unlock (e.g. 40+ WPM unlocks Pixel T-Rex!)
+  bonusAccuracyUnlock?: number; // Secret unlock by precision (e.g. 98%+ accuracy unlocks the Owl)
   homeWorld: WorldId;
   biome: BiomeId;
   accentColor: string;
@@ -125,6 +126,25 @@ export const ANIMALS: AnimalCharacter[] = [
     biome: 'desert',
     accentColor: '#71717a',
   },
+  {
+    id: 'owl',
+    emoji: '🦉',
+    name: { es: 'Búho', en: 'Owl' },
+    habitatName: { es: 'Secreto 98% precisión', en: 'Secret 98% accuracy' },
+    tagline: {
+      es: 'Guardián nocturno de la precisión',
+      en: 'Wise night keeper of accuracy',
+    },
+    unlockRequirementText: {
+      es: 'Supera un nivel con 98%+ de precisión',
+      en: 'Clear a stage with 98%+ accuracy',
+    },
+    requiredClearedWorld: null,
+    bonusAccuracyUnlock: 98,
+    homeWorld: 1,
+    biome: 'forest',
+    accentColor: '#6b4a3a',
+  },
 ];
 
 export function isWorldCleared(
@@ -159,6 +179,20 @@ export function getMaxRecordedWpm(
   return best;
 }
 
+export function getMaxRecordedAccuracy(
+  lessonProgress: Record<string, LessonProgress>,
+  history: SessionRecord[] = []
+): number {
+  let best = 0;
+  for (const p of Object.values(lessonProgress)) {
+    if (p.cleared && p.bestAccuracy > best) best = p.bestAccuracy;
+  }
+  for (const h of history) {
+    if (h.passed && h.accuracy > best) best = h.accuracy;
+  }
+  return best;
+}
+
 export function isAnimalUnlocked(
   animalId: AnimalId,
   lessonProgress: Record<string, LessonProgress>,
@@ -170,6 +204,9 @@ export function isAnimalUnlocked(
   if (!animal) return false;
   if (animal.bonusWpmUnlock) {
     return getMaxRecordedWpm(lessonProgress, history) >= animal.bonusWpmUnlock;
+  }
+  if (animal.bonusAccuracyUnlock) {
+    return getMaxRecordedAccuracy(lessonProgress, history) >= animal.bonusAccuracyUnlock;
   }
   if (animal.requiredClearedWorld === null) return true;
   return isWorldCleared(animal.requiredClearedWorld, lessonProgress);
