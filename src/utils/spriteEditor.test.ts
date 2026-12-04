@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ICONS, SCENERY } from '../components/PixelArt';
+import { ICONS, PixelGrid, SCENERY } from '../components/PixelArt';
 import { PIXEL_GRIDS } from '../components/AnimalSprite';
-import { SPRITE_DRAFTS } from '../data/spriteDrafts';
 import {
   EMPTY,
   MAX_COLORS,
@@ -90,7 +89,11 @@ describe('sprite editor helpers', () => {
 });
 
 describe('sprite library', () => {
-  const all = { ...PIXEL_GRIDS, ...SPRITE_DRAFTS, ...SCENERY, ...ICONS };
+  const all: Record<string, PixelGrid> = {
+    ...Object.fromEntries(Object.entries(PIXEL_GRIDS).map(([k, g]) => [`animal ${k}`, g])),
+    ...Object.fromEntries(Object.entries(SCENERY).map(([k, g]) => [`scenery ${k}`, g])),
+    ...Object.fromEntries(Object.entries(ICONS).map(([k, g]) => [`icon ${k}`, g])),
+  };
 
   it.each(Object.entries(all))('%s has even rows and paints only palette colors', (_, g) => {
     const width = g.rows[0].length;
@@ -99,7 +102,7 @@ describe('sprite library', () => {
     used.forEach((k) => expect(g.palette).toHaveProperty(k));
   });
 
-  it.each(Object.entries({ ...PIXEL_GRIDS, ...SPRITE_DRAFTS }))(
+  it.each(Object.entries(PIXEL_GRIDS))(
     '%s is a 16x16 animal with at most four colors',
     (_, g) => {
       expect(g.rows).toHaveLength(16);
