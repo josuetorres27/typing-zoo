@@ -282,7 +282,7 @@ export function getStageVisualAnimation(
       };
 
     default:
-      // 4-2 & 4-❄️ Speed / Grandmaster Flow
+      // Speed / Grandmaster Flow
       return {
         stepCaptions: [
           lang === 'es' ? '8 dedos ligeros y sin tensión' : '8 fingers light and relaxed',
@@ -290,10 +290,10 @@ export function getStageVisualAnimation(
           tryCaption,
         ],
         beats: [
-          { finger: 'left-index', fromKeyId: 'f', toKeyId: 'r', floatingBadge: '👀 →' },
-          { finger: 'left-middle', fromKeyId: 'd', toKeyId: 'e', floatingBadge: '👀 →' },
+          { finger: 'left-index', fromKeyId: 'f', toKeyId: 'r', floatingBadge: '→' },
+          { finger: 'left-middle', fromKeyId: 'd', toKeyId: 'e', floatingBadge: '→' },
           { finger: 'thumb', fromKeyId: ' ', toKeyId: ' ', floatingBadge: '␣' },
-          { finger: 'right-index', fromKeyId: 'j', toKeyId: 'u', floatingBadge: '⚡' },
+          { finger: 'right-index', fromKeyId: 'j', toKeyId: 'u', floatingBadge: '→' },
         ],
         warmupKeys: ['f', 'j', 'd', 'k'],
       };

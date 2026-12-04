@@ -353,8 +353,8 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
               {handSubstep < placementSubsteps.length
                 ? placementSubsteps[handSubstep].caption
                 : lang === 'es'
-                ? '🎉 ¡10 dedos listos en posición!'
-                : '🎉 All 10 fingers locked in position!'}
+                ? '¡10 dedos listos en posición!'
+                : 'All 10 fingers locked in position!'}
             </h2>
 
             {handSubstep < placementSubsteps.length ? (
@@ -393,7 +393,7 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
                 <g transform="translate(460, 14)">
                   <rect x="-135" y="-12" width="270" height="24" rx="12" fill="#2b2b2b" stroke="#5cb85c" strokeWidth="2" />
                   <text y="4" textAnchor="middle" fill="#4ade80" fontSize="11.5" fontWeight="800">
-                    {lang === 'es' ? '👀 MIRA A LA PANTALLA · NUNCA AL TECLADO' : '👀 EYES ON SCREEN · NEVER LOOK DOWN'}
+                    {lang === 'es' ? 'MIRA A LA PANTALLA · NUNCA AL TECLADO' : 'EYES ON SCREEN · NEVER LOOK DOWN'}
                   </text>
                 </g>
               )}
@@ -539,7 +539,7 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
             {/* Mini-Anim 1: Snap-Back Magnet to Home Row */}
             <div className="mini-anim-card">
               <span className="mini-anim-tag">
-                🧲 {lang === 'es' ? 'Estira y Vuelve a Base' : 'Reach & Snap Back'}
+                {lang === 'es' ? 'Estira y Vuelve a Base' : 'Reach & Snap Back'}
               </span>
               <svg viewBox="0 0 240 165" className="mini-anim-svg">
                 {/* Top key R */}
@@ -648,8 +648,8 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
                     ? '´ ① Toca Tilde → ② Vocal'
                     : '´ ① Tap Accent → ② Vowel'
                   : lang === 'es'
-                  ? '👀 Mira una palabra adelante'
-                  : '👀 Read One Word Ahead'}
+                  ? 'Mira una palabra adelante'
+                  : 'Read One Word Ahead'}
               </span>
               <svg viewBox="0 0 240 165" className="mini-anim-svg">
                 {isSpanishKb ? (
@@ -707,9 +707,6 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
                       r="12"
                       fill="#38bdf8"
                     />
-                    <text x={tick % 2 === 0 ? 118 : 168} y="46" textAnchor="middle" fontSize="12">
-                      👀
-                    </text>
                   </>
                 )}
               </svg>
@@ -731,7 +728,7 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
             {/* Card 1: Clear Text Accuracy */}
             <div className="mini-anim-card">
               <span className="mini-anim-tag">
-                🎯 {lang === 'es' ? 'Nodos Azules: Precisión' : 'Blue Stages: Accuracy'}
+                {lang === 'es' ? 'Nodos Azules: Precisión' : 'Blue Stages: Accuracy'}
               </span>
               <svg viewBox="0 0 240 155" className="mini-anim-svg">
                 <circle cx="62" cy="78" r="22" fill="#5cb85c" stroke="#ffffff" strokeWidth="3" />
@@ -740,8 +737,8 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
                 <text x="120" y="42" textAnchor="middle" fill="#4ade80" fontSize="14" fontWeight="800" fontFamily="JetBrains Mono, monospace">
                   ≥ 90% ✓
                 </text>
-                <text x="178" y="122" textAnchor="middle" fontSize="13">
-                  ⭐⭐⭐
+                <text x="178" y="122" textAnchor="middle" fontSize="13" fill="#ca8a04">
+                  ★★★
                 </text>
               </svg>
             </div>
@@ -749,7 +746,7 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
             {/* Card 2: Beat the Countdown Timer */}
             <div className="mini-anim-card">
               <span className="mini-anim-tag">
-                ⏱️ {lang === 'es' ? 'Nodos Ámbar/Jefe: Reloj' : 'Timer & Boss: Beat 00:00'}
+                {lang === 'es' ? 'Nodos Ámbar/Jefe: Reloj' : 'Timer & Boss: Beat 00:00'}
               </span>
               <svg viewBox="0 0 240 155" className="mini-anim-svg">
                 <rect x="48" y="34" width="144" height="58" rx="12" fill="#2b2b2b" stroke="#e08a3c" strokeWidth="3" />
@@ -771,7 +768,7 @@ export const OnboardingPrologue: React.FC<OnboardingPrologueProps> = ({
             {/* Card 3: Complete Habitat -> Unlock Animal */}
             <div className="mini-anim-card">
               <span className="mini-anim-tag">
-                🐾 {lang === 'es' ? 'Completa Mundo = Animal' : 'Clear World = New Animal'}
+                {lang === 'es' ? 'Completa Mundo = Animal' : 'Clear World = New Animal'}
               </span>
               <div className="zoo-unlock-preview-box">
                 <AnimalAvatarSvg

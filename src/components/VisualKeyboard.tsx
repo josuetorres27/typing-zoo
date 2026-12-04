@@ -66,7 +66,7 @@ export const VisualKeyboard: React.FC<VisualKeyboardProps> = ({
 
         {guidance.hint && (
           <div className="accent-combo-hint">
-            💡 {t.kb_combo_hint} <kbd>{guidance.hint}</kbd>
+            {t.kb_combo_hint} <kbd>{guidance.hint}</kbd>
           </div>
         )}
       </div>

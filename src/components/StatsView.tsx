@@ -5,6 +5,7 @@ import { analyzeWeakKeys } from '../utils/adaptive';
 import { useTranslations } from '../i18n';
 import { Sparkles } from 'lucide-react';
 import { PixelIcon } from './PixelArt';
+import { AnimalAvatarSvg } from './AnimalSprite';
 
 interface StatsViewProps {
   profile: UserProfileState;
@@ -122,7 +123,9 @@ export const StatsView: React.FC<StatsViewProps> = ({ profile, onStartSmartDrill
                   key={ach.id}
                   className={`achievement-badge-item ${unlocked ? 'unlocked' : 'locked'}`}
                 >
-                  <span className="ach-emoji">{ach.icon}</span>
+                  <span className="ach-emoji">
+                    <AnimalAvatarSvg animal={ach.animal} size={30} monoOnly={!unlocked} />
+                  </span>
                   <div>
                     <div className="ach-title">{ach.title[lang]}</div>
                     <div className="ach-desc">{ach.description[lang]}</div>
@@ -158,7 +161,7 @@ export const StatsView: React.FC<StatsViewProps> = ({ profile, onStartSmartDrill
                     </td>
                     <td>
                       {h.passed ? (
-                        <span className="badge-pass">{'⭐'.repeat(Math.max(1, h.stars))}</span>
+                        <span className="badge-pass">{'★'.repeat(Math.max(1, h.stars))}</span>
                       ) : (
                         <span className="badge-fail">
                           {h.failedReason === 'timeout'

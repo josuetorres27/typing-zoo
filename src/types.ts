@@ -125,7 +125,8 @@ export interface SessionRecord {
 
 export interface Achievement {
   id: string;
-  icon: string;
+  /** Companion drawn next to the achievement */
+  animal: AnimalId;
   title: Record<Language, string>;
   description: Record<Language, string>;
 }

@@ -421,7 +421,7 @@ export const TypingArena: React.FC<TypingArenaProps> = ({
               <MapIcon size={16} />
               {t.arena_back_map}
             </button>
-            <span className="stage-tag-chip star">★ SMART</span>
+            <span className="stage-tag-chip star">SMART</span>
             <strong className="stage-banner-name">
               {t.arena_smart_title} {focusKeys.map((k) => k.toUpperCase()).join(' • ')}
             </strong>
@@ -652,7 +652,7 @@ export const TypingArena: React.FC<TypingArenaProps> = ({
 
             <div className="result-rewards-chips">
               <span className="reward-chip xp">+{finishedResult.record.xpEarned} XP</span>
-              <span className="reward-chip coins">+{finishedResult.coinsEarned} 🪙</span>
+              <span className="reward-chip coins">+{finishedResult.coinsEarned} ◆</span>
             </div>
           </div>
 

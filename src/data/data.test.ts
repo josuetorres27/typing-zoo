@@ -245,3 +245,19 @@ describe('translations', () => {
     );
   });
 });
+
+describe('the look of the game', () => {
+  const sources = import.meta.glob(['../**/*.{ts,tsx}', '!../**/*.test.ts'], {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }) as Record<string, string>;
+
+  it('uses no emojis anywhere, only pixel art and plain symbols', () => {
+    expect(Object.keys(sources).length).toBeGreaterThan(20);
+    Object.entries(sources).forEach(([file, text]) => {
+      const hit = text.match(/\p{Emoji_Presentation}|️/u);
+      expect(hit?.[0], file).toBeUndefined();
+    });
+  });
+});

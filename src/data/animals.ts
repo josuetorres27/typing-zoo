@@ -13,7 +13,6 @@ export type UnlockRule =
 
 export interface AnimalCharacter {
   id: AnimalId;
-  emoji: string;
   name: Record<Language, string>;
   /** Short label under the name once unlocked */
   habitatName: Record<Language, string>;
@@ -31,7 +30,6 @@ export const TREX_BOSS_WPM = 65;
 
 const worldAnimal = (
   id: AnimalId,
-  emoji: string,
   world: WorldId,
   name: Record<Language, string>,
   tagline: Record<Language, string>
@@ -40,7 +38,6 @@ const worldAnimal = (
   const previous = world > 1 ? WORLD_INFO[(world - 1) as WorldId] : null;
   return {
     id,
-    emoji,
     name,
     habitatName: info.name,
     tagline,
@@ -54,22 +51,21 @@ const worldAnimal = (
 };
 
 export const ANIMALS: AnimalCharacter[] = [
-  worldAnimal('turtle', '🐢', 1, { es: 'Tortuga', en: 'Turtle' }, { es: 'Paso firme en la fila guía', en: 'Steady home row precision' }),
-  worldAnimal('toucan', '🐦', 2, { es: 'Tucán', en: 'Toucan' }, { es: 'Alcance ágil en la fila superior', en: 'Agile top-row flyer' }),
-  worldAnimal('kangaroo', '🦘', 3, { es: 'Canguro', en: 'Kangaroo' }, { es: 'Saltos limpios a la fila inferior', en: 'Clean hops to the bottom row' }),
-  worldAnimal('lion', '🦁', 4, { es: 'León', en: 'Lion' }, { es: 'Rey de las mayúsculas', en: 'King of capitals' }),
-  worldAnimal('owl', '🦉', 5, { es: 'Búho', en: 'Owl' }, { es: 'Guardián nocturno de las tildes', en: 'Night keeper of accents' }),
-  worldAnimal('zebra', '🦓', 6, { es: 'Cebra', en: 'Zebra' }, { es: 'Rayas de números y símbolos', en: 'Stripes of numbers and symbols' }),
-  worldAnimal('crocodile', '🐊', 7, { es: 'Cocodrilo', en: 'Crocodile' }, { es: 'Paciencia y palabras frecuentes', en: 'Patience and common words' }),
-  worldAnimal('bear', '🐻', 8, { es: 'Oso', en: 'Bear' }, { es: 'Ritmo parejo como la miel', en: 'Smooth rhythm like honey' }),
-  worldAnimal('hippo', '🦛', 9, { es: 'Hipopótamo', en: 'Hippo' }, { es: 'Calma por fuera, velocidad por dentro', en: 'Calm outside, fast inside' }),
+  worldAnimal('turtle', 1, { es: 'Tortuga', en: 'Turtle' }, { es: 'Paso firme en la fila guía', en: 'Steady home row precision' }),
+  worldAnimal('toucan', 2, { es: 'Tucán', en: 'Toucan' }, { es: 'Alcance ágil en la fila superior', en: 'Agile top-row flyer' }),
+  worldAnimal('kangaroo', 3, { es: 'Canguro', en: 'Kangaroo' }, { es: 'Saltos limpios a la fila inferior', en: 'Clean hops to the bottom row' }),
+  worldAnimal('lion', 4, { es: 'León', en: 'Lion' }, { es: 'Rey de las mayúsculas', en: 'King of capitals' }),
+  worldAnimal('owl', 5, { es: 'Búho', en: 'Owl' }, { es: 'Guardián nocturno de las tildes', en: 'Night keeper of accents' }),
+  worldAnimal('zebra', 6, { es: 'Cebra', en: 'Zebra' }, { es: 'Rayas de números y símbolos', en: 'Stripes of numbers and symbols' }),
+  worldAnimal('crocodile', 7, { es: 'Cocodrilo', en: 'Crocodile' }, { es: 'Paciencia y palabras frecuentes', en: 'Patience and common words' }),
+  worldAnimal('bear', 8, { es: 'Oso', en: 'Bear' }, { es: 'Ritmo parejo como la miel', en: 'Smooth rhythm like honey' }),
+  worldAnimal('hippo', 9, { es: 'Hipopótamo', en: 'Hippo' }, { es: 'Calma por fuera, velocidad por dentro', en: 'Calm outside, fast inside' }),
   {
-    ...worldAnimal('penguin', '🐧', 10, { es: 'Tux', en: 'Tux' }, { es: 'El pingüino hacker del Ártico', en: 'The hacker penguin of the Arctic' }),
+    ...worldAnimal('penguin', 10, { es: 'Tux', en: 'Tux' }, { es: 'El pingüino hacker del Ártico', en: 'The hacker penguin of the Arctic' }),
     unlockRequirementText: { es: 'Termina el juego', en: 'Finish the game' },
   },
   {
     id: 'cheetah',
-    emoji: '🐆',
     name: { es: 'Guepardo', en: 'Cheetah' },
     habitatName: { es: `Récord ${CHEETAH_BOSS_WPM}+ PPM`, en: `${CHEETAH_BOSS_WPM}+ WPM record` },
     tagline: { es: 'El más veloz de la sabana', en: 'The fastest of the savanna' },
@@ -82,7 +78,6 @@ export const ANIMALS: AnimalCharacter[] = [
   },
   {
     id: 'dino',
-    emoji: '🦖',
     name: { es: 'T-Rex', en: 'T-Rex' },
     habitatName: { es: `Leyenda ${TREX_BOSS_WPM}+ PPM`, en: `${TREX_BOSS_WPM}+ WPM legend` },
     tagline: { es: 'Más rápido que el guepardo', en: 'Even faster than the cheetah' },
@@ -95,7 +90,6 @@ export const ANIMALS: AnimalCharacter[] = [
   },
   {
     id: 'panda',
-    emoji: '🐼',
     name: { es: 'Panda', en: 'Panda' },
     habitatName: { es: 'Taller de sprites', en: 'Sprite workshop' },
     tagline: { es: 'El primo artista del oso', en: "The bear's artist cousin" },
