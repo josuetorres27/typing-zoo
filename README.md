@@ -6,7 +6,7 @@
 [![Audio](https://img.shields.io/badge/Audio-Web%20Audio%20API-orange?style=flat-square)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
 [![i18n](https://img.shields.io/badge/i18n-ES%20%7C%20EN-purple?style=flat-square)](#languages-and-keyboard-layouts)
 [![CI](https://img.shields.io/github/actions/workflow/status/josuetorres27/typing-zoo/ci.yml?style=flat-square&logo=githubactions&logoColor=white&label=CI)](https://github.com/josuetorres27/typing-zoo/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/Tests-65%20Passing-success?style=flat-square&logo=vitest&logoColor=white)](#test)
+[![Tests](https://img.shields.io/badge/Tests-66%20Passing-success?style=flat-square&logo=vitest&logoColor=white)](#test)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](https://opensource.org/licenses/MIT)
 
 A gamified touch typing game where the student travels across a zoo map, one habitat at a time, learning the keyboard row by row. Every stage teaches a few new keys, and clearing a habitat unlocks a new animal companion.
@@ -57,7 +57,7 @@ Each stage has a target speed (from 16 WPM in the first stage upward) and a mini
 
 ### Animal Companions
 
-Six companions: the Turtle (starter), the Toucan, the Kangaroo, the Penguin and the Golden Lion (one per habitat), plus a secret Pixel T-Rex for reaching 40+ WPM in any stage.
+Seven companions: the Turtle (starter), the Toucan, the Kangaroo, the Penguin and the Golden Lion (one per habitat), plus two secret ones: the Pixel T-Rex for reaching 40+ WPM and the Owl for clearing a stage with 98%+ accuracy.
 
 ### Look and Sound
 
@@ -149,7 +149,7 @@ npm run preview
 
 ### Test
 
-Run the 65 unit tests once, or keep them running while you edit:
+Run the 66 unit tests once, or keep them running while you edit:
 
 ```bash
 npm test
