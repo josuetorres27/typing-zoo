@@ -1,4 +1,5 @@
 import type { PixelGrid } from '../components/PixelArt';
+import type { SpriteGroup } from './spriteSource';
 
 /**
  * Pure helpers behind the sprite editor. A sprite being edited is a grid of cells, where each
@@ -11,6 +12,8 @@ export interface EditableSprite {
   name: string;
   palette: Record<string, string>;
   cells: string[][];
+  /** The game sprite this one was opened from, so the editor can save it back */
+  origin?: { group: SpriteGroup; id: string };
 }
 
 /** Style rule: every sprite uses at most this many colors, counting the outline */
