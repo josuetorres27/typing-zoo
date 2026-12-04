@@ -60,6 +60,16 @@ export interface TranslationDictionary {
   map_btn_tutorial: string;
   map_btn_locked: string;
   map_btn_star_island: string;
+  map_world: string;
+  map_worlds_aria: string;
+  map_prev_world: string;
+  map_next_world: string;
+  map_world_locked: string;
+  map_reward_next: string;
+  map_reward_secret: string;
+  map_reward_done: string;
+  zoo_secret_name: string;
+  zoo_editor_link: string;
 
   // Pre-Level Tutorial & Finger Placement Guide
   tut_badge: string;
@@ -226,6 +236,16 @@ export const I18N: Record<Language, TranslationDictionary> = {
     map_btn_tutorial: 'Lesson Guide',
     map_btn_locked: 'Clear previous stage first',
     map_btn_star_island: 'Sanctuary Island (Weak Keys)',
+    map_world: 'World',
+    map_worlds_aria: 'Zoo worlds',
+    map_prev_world: 'Previous world',
+    map_next_world: 'Next world',
+    map_world_locked: 'Clear the world before this one to come in',
+    map_reward_next: 'Unlocks',
+    map_reward_secret: 'A secret...',
+    map_reward_done: 'You finished the zoo!',
+    zoo_secret_name: '???',
+    zoo_editor_link: 'Sprite workshop',
 
     tut_badge: 'TECHNIQUE & ERGONOMICS BRIEFING',
     tut_how_to_begin: '1. How to Place Your Hands & Begin',
@@ -384,6 +404,16 @@ export const I18N: Record<Language, TranslationDictionary> = {
     map_btn_tutorial: 'Guía del Nivel',
     map_btn_locked: 'Supera el nivel anterior',
     map_btn_star_island: 'Isla Santuario (Teclas Débiles)',
+    map_world: 'Mundo',
+    map_worlds_aria: 'Mundos del zoo',
+    map_prev_world: 'Mundo anterior',
+    map_next_world: 'Mundo siguiente',
+    map_world_locked: 'Supera el mundo anterior para entrar',
+    map_reward_next: 'Desbloquea',
+    map_reward_secret: 'Un secreto...',
+    map_reward_done: '¡Terminaste el zoo!',
+    zoo_secret_name: '???',
+    zoo_editor_link: 'Taller de sprites',
 
     tut_badge: 'TUTORIAL DE TÉCNICA Y ERGONOMÍA',
     tut_how_to_begin: '1. Cómo Colocar tus Dedos y Empezar',

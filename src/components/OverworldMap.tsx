@@ -1,13 +1,26 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimalId, KeyboardLayoutId, Language, Lesson, LessonProgress, SessionRecord, WorldId } from '../types';
-import { getLessonNewKeys, LESSONS, WORLD_INFO } from '../data/curriculum';
-import { isWorldCleared } from '../data/animals';
+import { FINAL_WORLD, getLessonNewKeys, getWorldLessons, LESSONS, WORLD_IDS, WORLD_INFO } from '../data/curriculum';
+import { ANIMALS, isGameFinished, isWorldCleared, isWorldUnlocked } from '../data/animals';
 import { isLessonUnlocked } from '../utils/gamification';
 import { useTranslations } from '../i18n';
-import { AnimalMapGraphic } from './AnimalSprite';
+import { AnimalAvatarSvg, AnimalMapGraphic } from './AnimalSprite';
 import { CharacterSelectorBar } from './CharacterSelectorBar';
 import { OUTLINE, PixelArt, SCENERY, Scenery, SceneryId, ZOO_COLORS } from './PixelArt';
-import { BookOpen, Clock, Crown, Flame, Lock, Play, Sparkles, Star, Trophy } from 'lucide-react';
+import { Decor, SCENE, WORLD_SCENES, stagePositions } from './worldScenes';
+import {
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Crown,
+  Flame,
+  Lock,
+  Play,
+  Sparkles,
+  Star,
+  Trophy,
+} from 'lucide-react';
 
 interface OverworldMapProps {
   lang: Language;
@@ -17,6 +30,7 @@ interface OverworldMapProps {
   lessonProgress: Record<string, LessonProgress>;
   history: SessionRecord[];
   unlockAll: boolean;
+  usedSpriteEditor: boolean;
   coins: number;
   onSelectNode: (lessonId: string) => void;
   onSelectAnimal: (animalId: AnimalId) => void;
@@ -25,11 +39,8 @@ interface OverworldMapProps {
   onLaunchSmartDrill: () => void;
 }
 
-const BOSS_LANDMARKS: Record<WorldId, SceneryId> = { 1: 'oak', 2: 'temple', 3: 'pyramid', 4: 'igloo' };
-
-/** Chibi pixel landmark standing on top of each habitat's boss tile */
-function renderPixelBossLandmark(world: WorldId, unlocked: boolean, cleared: boolean) {
-  const id = BOSS_LANDMARKS[world];
+/** Chibi pixel landmark standing on top of each world's boss tile */
+function renderPixelBossLandmark(id: SceneryId, unlocked: boolean, cleared: boolean) {
   const top = -22 - SCENERY[id].rows.length * 2.6;
   return (
     <g>
@@ -39,6 +50,30 @@ function renderPixelBossLandmark(world: WorldId, unlocked: boolean, cleared: boo
   );
 }
 
+/** Decorations in fixed slots along the top or the bottom of a world scene */
+function renderDecor(slots: number[], ground: number, items: Decor[]) {
+  return items.map((item, i) => {
+    if (!item) return null;
+    const { id, px } = typeof item === 'string' ? { id: item, px: 2.6 } : item;
+    return <Scenery key={`${id}-${i}`} id={id} x={slots[i]} y={ground} px={px} />;
+  });
+}
+
+/** Fixed star field for night scenes */
+const NIGHT_STARS = [
+  [140, 40],
+  [310, 70],
+  [470, 30],
+  [560, 86],
+  [690, 46],
+  [860, 74],
+  [980, 34],
+  [230, 110],
+  [760, 112],
+];
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
 export const OverworldMap: React.FC<OverworldMapProps> = ({
   lang,
   keyboardLayout,
@@ -47,6 +82,7 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
   lessonProgress,
   history,
   unlockAll,
+  usedSpriteEditor,
   coins,
   onSelectNode,
   onSelectAnimal,
@@ -57,9 +93,27 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
   const t = useTranslations(lang);
   const selectedLesson = LESSONS.find((l) => l.id === selectedLessonId) ?? LESSONS[0];
 
-  const totalStars = Object.values(lessonProgress).reduce((sum, p) => sum + (p.stars || 0), 0);
-  const maxStars = LESSONS.length * 3;
-  const clearedStages = Object.values(lessonProgress).filter((p) => p.cleared).length;
+  // The secret Arctic only shows up once the game is finished
+  const secretOpen = unlockAll || isGameFinished(lessonProgress);
+  const visibleWorlds = WORLD_IDS.filter((w) => !WORLD_INFO[w].secret || secretOpen);
+  const visibleLessons = LESSONS.filter((l) => visibleWorlds.includes(l.world));
+
+  const totalStars = visibleLessons.reduce((sum, l) => sum + (lessonProgress[l.id]?.stars || 0), 0);
+  const maxStars = visibleLessons.length * 3;
+  const clearedStages = visibleLessons.filter((l) => lessonProgress[l.id]?.cleared).length;
+
+  // The world on screen follows the selected stage, and the tabs can show any other world
+  const [viewWorld, setViewWorld] = useState<WorldId>(selectedLesson.world);
+  useEffect(() => setViewWorld(selectedLesson.world), [selectedLesson.world]);
+
+  const showWorld = (target: WorldId) => {
+    setViewWorld(target);
+    if (target === selectedLesson.world || !isWorldUnlocked(target, lessonProgress, unlockAll)) return;
+    const stages = getWorldLessons(target);
+    const next =
+      stages.find((l) => !lessonProgress[l.id]?.cleared && isLessonUnlocked(l, lessonProgress, unlockAll)) ?? stages[0];
+    onSelectNode(next.id);
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -93,9 +147,31 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
   }, [selectedLesson, lessonProgress, unlockAll, onSelectNode, onPlayLesson]);
 
   const selectedProgress = lessonProgress[selectedLesson.id];
-  const worldMeta = WORLD_INFO[selectedLesson.world];
   const stageNewKeys = getLessonNewKeys(selectedLesson, keyboardLayout);
-  const worldDone = isWorldCleared(selectedLesson.world, lessonProgress);
+
+  const world = WORLD_INFO[viewWorld];
+  const scene = WORLD_SCENES[world.biome];
+  const worldStages = getWorldLessons(viewWorld);
+  const positions = useMemo(() => stagePositions(worldStages.length), [worldStages.length]);
+  const first = positions[0];
+  const last = positions[positions.length - 1];
+  const worldOpen = isWorldUnlocked(viewWorld, lessonProgress, unlockAll);
+  const worldDone = isWorldCleared(viewWorld, lessonProgress);
+  const worldIdx = visibleWorlds.indexOf(viewWorld);
+  const prevWorld = visibleWorlds[worldIdx - 1];
+  const nextWorld = visibleWorlds[worldIdx + 1];
+  const selectedPos =
+    selectedLesson.world === viewWorld ? positions[worldStages.findIndex((l) => l.id === selectedLesson.id)] : null;
+
+  // What clearing this world gives you
+  const following = viewWorld < 10 ? WORLD_INFO[(viewWorld + 1) as WorldId] : null;
+  const rewardAnimal = following ? ANIMALS.find((a) => a.id === following.animal) : null;
+  const rewardLabel =
+    viewWorld === FINAL_WORLD && !secretOpen
+      ? t.map_reward_secret
+      : rewardAnimal && following && !following.secret
+      ? `${t.map_reward_next}: ${rewardAnimal.name[lang]}`
+      : t.map_reward_done;
 
   return (
     <section className="overworld-wrapper" aria-label={t.map_aria_label}>
@@ -106,31 +182,75 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
         lessonProgress={lessonProgress}
         history={history}
         unlockAll={unlockAll}
+        usedSpriteEditor={usedSpriteEditor}
         onSelectAnimal={onSelectAnimal}
       />
 
-      {/* Top Habitat Status Strip */}
-      <div className="map-hud-bar">
-        <div className="map-world-pill" style={{ borderColor: worldMeta.color }}>
-          <span className="biome-emoji-icon" aria-hidden="true">
-            {worldMeta.biomeBadge}
-          </span>
-          <div className="map-world-inline">
-            <span className="map-world-title">{worldMeta.name[lang]}</span>
-            <span
-              className="world-reward-chip"
-              style={{ color: worldDone ? '#16a34a' : worldMeta.color }}
+      {/* World tabs: one per world, each with its companion */}
+      <nav className="world-tabs" aria-label={t.map_worlds_aria}>
+        {visibleWorlds.map((w) => {
+          const info = WORLD_INFO[w];
+          const open = isWorldUnlocked(w, lessonProgress, unlockAll);
+          const done = isWorldCleared(w, lessonProgress);
+          return (
+            <button
+              key={w}
+              type="button"
+              className={`world-tab ${w === viewWorld ? 'active' : ''} ${open ? '' : 'locked'}`}
+              style={{ '--world-color': info.color } as React.CSSProperties}
+              onClick={() => showWorld(w)}
+              aria-current={w === viewWorld ? 'true' : undefined}
+              title={`${t.map_world} ${w}: ${info.name[lang]}`}
             >
-              🎁 {worldMeta.rewardAnimalName[lang]}
-            </span>
+              <AnimalAvatarSvg animal={info.animal} size={30} monoOnly={!open} />
+              <span className="world-tab-num">{pad2(w)}</span>
+              {done && <Star size={11} className="world-tab-star" fill="currentColor" />}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* World status strip */}
+      <div className="map-hud-bar">
+        <div className="map-world-nav">
+          <button
+            type="button"
+            className="world-arrow"
+            onClick={() => prevWorld && showWorld(prevWorld)}
+            disabled={!prevWorld}
+            aria-label={t.map_prev_world}
+            title={t.map_prev_world}
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <div className="map-world-pill" style={{ borderColor: world.color }}>
+            <div className="map-world-inline">
+              <span className="map-world-title">
+                {pad2(viewWorld)} · {world.name[lang]}
+              </span>
+              <span className="map-world-sub">{world.subtitle[lang]}</span>
+              <span className="world-reward-chip" style={worldDone ? { color: 'var(--zoo-green-text)' } : undefined}>
+                🎁 {rewardLabel}
+              </span>
+            </div>
           </div>
+          <button
+            type="button"
+            className="world-arrow"
+            onClick={() => nextWorld && showWorld(nextWorld)}
+            disabled={!nextWorld}
+            aria-label={t.map_next_world}
+            title={t.map_next_world}
+          >
+            <ChevronRight size={18} />
+          </button>
         </div>
 
         <div className="map-counters">
           <div className="map-counter-chip" title={t.map_stages_cleared}>
             <Trophy size={15} className="icon-emerald" />
             <span>
-              {clearedStages}/{LESSONS.length}
+              {clearedStages}/{visibleLessons.length}
             </span>
           </div>
           <div className="map-counter-chip" title={t.map_golden_stars}>
@@ -146,17 +266,16 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
         </div>
       </div>
 
-      {/* ==================== DINO MONOCHROME + SUBTLE BIOME DUOTONE PIXEL MAP ==================== */}
+      {/* ==================== WORLD SCENE ==================== */}
       <div className="overworld-canvas-card">
         <svg
-          viewBox="0 0 1200 665"
+          viewBox={`0 0 ${SCENE.width} ${SCENE.height}`}
           className="overworld-svg"
           shapeRendering="crispEdges"
           role="img"
-          aria-label={t.map_svg_aria}
+          aria-label={`${t.map_svg_aria}: ${world.name[lang]}`}
         >
           <defs>
-            {/* Minimalist Chrome-Dino Pixel Dot-Matrix Water */}
             <pattern id="dinoGridSea" width="32" height="32" patternUnits="userSpaceOnUse">
               <rect width="32" height="32" fill="var(--surface-elevated)" />
               <rect x="6" y="10" width="8" height="2" fill="var(--border-subtle)" />
@@ -164,186 +283,93 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
             </pattern>
           </defs>
 
-          {/* Monochrome Pixel Background Grid */}
-          <rect width="1200" height="665" fill="url(#dinoGridSea)" />
+          <rect width={SCENE.width} height={SCENE.height} fill="url(#dinoGridSea)" />
+          <rect width={SCENE.width} height={SCENE.height} fill={world.color} opacity="0.14" />
 
-          {/* Chibi pixel cloud in the upper sky */}
-          <Scenery id="cloud" x={372} y={80} px={2.6} />
+          {scene.night ? (
+            <g>
+              <rect width={SCENE.width} height={SCENE.height} fill="#1b1d3a" opacity="0.38" />
+              {NIGHT_STARS.map(([sx, sy]) => (
+                <Scenery key={`${sx}-${sy}`} id="star" x={sx} y={sy} px={1.4} />
+              ))}
+              <Scenery id="moon" x={1110} y={76} px={3} />
+            </g>
+          ) : (
+            <Scenery id="cloud" x={1090} y={72} px={2.6} />
+          )}
 
-          {/* ==================== TOP-LEFT BONUS SANCTUARY ISLAND (Weak Keys) ==================== */}
-          <g
-            className="star-island-group"
-            onClick={onLaunchSmartDrill}
-            style={{ cursor: 'pointer' }}
+          {scene.water && (
+            <g>
+              <rect x="0" y="352" width={SCENE.width} height={SCENE.height - 352} fill={scene.water} opacity="0.35" />
+              {[60, 260, 470, 690, 900, 1110].map((wx) => (
+                <rect key={wx} x={wx} y="378" width="34" height="3" fill="var(--surface-card)" opacity="0.7" />
+              ))}
+            </g>
+          )}
+
+          <text
+            x="24"
+            y="36"
+            fill={world.color}
+            fontSize="14"
+            fontWeight="700"
+            fontFamily="Silkscreen, monospace"
+            stroke="var(--surface-card)"
+            strokeWidth="4"
+            paintOrder="stroke"
           >
-            <rect x="50" y="44" width="236" height="82" fill="var(--pixel-shadow)" />
-            <rect
-              x="44"
-              y="38"
-              width="236"
-              height="82"
-              fill="var(--surface-card)"
-              stroke="var(--pixel-ink)"
-              strokeWidth="3"
-            />
-            <Scenery id="star" x={76} y={79} px={6} anchor="center" />
-            <text
-              x="108"
-              y="73"
-              fill="var(--text-main)"
-              fontWeight="700"
-              fontSize="12"
-              fontFamily="Silkscreen, monospace"
-            >
-              {t.map_star_island_title}
-            </text>
-            <text
-              x="108"
-              y="93"
-              fill="var(--text-muted)"
-              fontWeight="700"
-              fontSize="11"
-              fontFamily="JetBrains Mono, monospace"
-            >
-              {t.map_star_island_sub}
-            </text>
-          </g>
+            {pad2(viewWorld)} · {world.name[lang].toUpperCase()}
+          </text>
 
-          {/* ==================== BIOME 4 (NORTH): GLACIAL SOUTH POLE (Polar Cyan Tint) ==================== */}
-          <g>
-            <rect x="536" y="100" width="615" height="160" fill="var(--pixel-shadow)" />
-            <rect
-              x="530"
-              y="94"
-              width="615"
-              height="160"
-              fill="var(--surface-card)"
-              stroke={ZOO_COLORS.polar}
-              strokeWidth="3"
-            />
-            <rect x="532" y="96" width="611" height="156" fill={ZOO_COLORS.polar} opacity="0.12" />
-            {/* Chibi pixel glaciers */}
-            <Scenery id="glacier" x={695} y={134} px={2.6} />
-            <Scenery id="glacier" x={925} y={134} px={2.6} />
-            <Scenery id="glacier" x={958} y={134} px={1.8} />
-            <text x="548" y="118" fill={ZOO_COLORS.polar} fontSize="10.5" fontWeight="700" fontFamily="Silkscreen, monospace">
-              04 · {lang === 'es' ? 'POLO SUR' : 'SOUTH POLE'}
-            </text>
-          </g>
+          {renderDecor(SCENE.topSlots, SCENE.topGround, scene.top)}
+          {renderDecor(SCENE.bottomSlots, SCENE.bottomGround, scene.bottom)}
 
-          {/* Pixel Bridge 3-🌵 -> 4-1 */}
-          <line x1="455" y1="215" x2="545" y2="192" stroke={OUTLINE} strokeWidth="16" />
-          <line x1="455" y1="215" x2="545" y2="192" stroke={ZOO_COLORS.wood} strokeWidth="10" strokeDasharray="8 3" />
+          {/* Path in from the previous world and out to the next one */}
+          {worldOpen && <line x1="0" y1={first.y} x2={first.x} y2={first.y} stroke={OUTLINE} strokeWidth="11" />}
+          <line
+            x1="0"
+            y1={first.y}
+            x2={first.x}
+            y2={first.y}
+            stroke={worldOpen ? ZOO_COLORS.trail : 'var(--border-subtle)'}
+            strokeWidth={worldOpen ? 6 : 5}
+            strokeDasharray={worldOpen ? undefined : '8 8'}
+          />
+          {nextWorld && (
+            <g>
+              {worldDone && <line x1={last.x} y1={last.y} x2={SCENE.width} y2={last.y} stroke={OUTLINE} strokeWidth="11" />}
+              <line
+                x1={last.x}
+                y1={last.y}
+                x2={SCENE.width}
+                y2={last.y}
+                stroke={worldDone ? ZOO_COLORS.trail : 'var(--border-subtle)'}
+                strokeWidth={worldDone ? 6 : 5}
+                strokeDasharray={worldDone ? undefined : '8 8'}
+              />
+            </g>
+          )}
 
-          {/* ==================== BIOME 3 (WEST): GOLDEN DESERT (Desert Ochre Tint + Dino Cacti!) ==================== */}
-          <g>
-            <rect x="131" y="168" width="348" height="284" fill="var(--pixel-shadow)" />
-            <rect
-              x="125"
-              y="162"
-              width="348"
-              height="284"
-              fill="var(--surface-card)"
-              stroke={ZOO_COLORS.desert}
-              strokeWidth="3"
-            />
-            <rect x="127" y="164" width="344" height="280" fill={ZOO_COLORS.desert} opacity="0.12" />
-            {/* Chibi pixel cacti and rocks */}
-            <Scenery id="cactus" x={168} y={332} px={2.6} />
-            <Scenery id="cactusSmall" x={300} y={334} px={2.6} />
-            <Scenery id="rock" x={200} y={346} px={2.6} />
-            <Scenery id="rock" x={330} y={350} px={2} />
-            <text x="143" y="186" fill={ZOO_COLORS.desert} fontSize="10.5" fontWeight="700" fontFamily="Silkscreen, monospace">
-              03 · {lang === 'es' ? 'DESIERTO' : 'DESERT'}
-            </text>
-          </g>
+          {viewWorld === 1 && (
+            <g onClick={() => onSelectNode(LESSONS[0].id)} style={{ cursor: 'pointer' }}>
+              <Scenery id="flag" x={64} y={first.y + 4} px={3} />
+            </g>
+          )}
 
-          {/* Pixel Bridge 2-🌴 -> 3-1 */}
-          <rect x="470" y="388" width="64" height="18" fill={OUTLINE} />
-          <rect x="474" y="391" width="56" height="12" fill={ZOO_COLORS.wood} />
-          {[488, 502, 516].map((bx) => (
-            <rect key={bx} x={bx} y="391" width="2.6" height="12" fill={OUTLINE} />
-          ))}
-
-          {/* ==================== BIOME 2 (EAST): TROPICAL JUNGLE (Jungle Teal Tint) ==================== */}
-          <g>
-            <rect x="536" y="322" width="535" height="304" fill="var(--pixel-shadow)" />
-            <rect
-              x="530"
-              y="316"
-              width="535"
-              height="304"
-              fill="var(--surface-card)"
-              stroke={ZOO_COLORS.jungle}
-              strokeWidth="3"
-            />
-            <rect x="532" y="318" width="531" height="300" fill={ZOO_COLORS.jungle} opacity="0.12" />
-            {/* Chibi pixel palm, bamboo grove and bush */}
-            <Scenery id="palm" x={1011} y={386} px={2.6} />
-            <Scenery id="bamboo" x={972} y={520} px={2.6} />
-            <Scenery id="bamboo" x={992} y={512} px={2.6} />
-            <Scenery id="bush" x={1010} y={600} px={2.6} />
-            <text x="548" y="340" fill={ZOO_COLORS.jungle} fontSize="10.5" fontWeight="700" fontFamily="Silkscreen, monospace">
-              02 · {lang === 'es' ? 'SELVA' : 'JUNGLE'}
-            </text>
-          </g>
-
-          {/* ==================== BIOME 1 (SOUTH-WEST): EMERALD FOREST (Forest Sage Tint) ==================== */}
-          <g>
-            <rect x="50" y="506" width="748" height="136" fill="var(--pixel-shadow)" />
-            <rect
-              x="44"
-              y="500"
-              width="748"
-              height="136"
-              fill="var(--surface-card)"
-              stroke={ZOO_COLORS.forest}
-              strokeWidth="3"
-            />
-            <rect x="46" y="502" width="744" height="132" fill={ZOO_COLORS.forest} opacity="0.12" />
-            {/* Chibi pixel pines and bushes */}
-            {[192, 342, 492, 642].map((tx) => (
-              <Scenery key={tx} id="pine" x={tx} y={552} px={2.6} />
-            ))}
-            <Scenery id="bush" x={267} y={552} px={2.2} />
-            <Scenery id="bush" x={567} y={552} px={2.2} />
-            <text x="60" y="522" fill={ZOO_COLORS.forest} fontSize="10.5" fontWeight="700" fontFamily="Silkscreen, monospace">
-              01 · {lang === 'es' ? 'BOSQUE' : 'FOREST'}
-            </text>
-          </g>
-
-          {/* Pixel Start Tile next to 1-1 */}
-          <g
-            transform="translate(58, 572)"
-            onClick={() => onSelectNode(LESSONS[0].id)}
-            style={{ cursor: 'pointer' }}
-          >
-            <Scenery id="flag" x={17} y={34} px={3} />
-          </g>
-          <rect x="92" y="587" width="28" height="6" fill="var(--pixel-ink)" />
-
-          {/* ==================== PIXEL TRAILS CONNECTING STAGES ==================== */}
-          {LESSONS.map((lesson, idx) => {
+          {/* Trails between the stages of this world */}
+          {worldStages.map((lesson, idx) => {
             if (idx === 0) return null;
-            const prev = LESSONS[idx - 1];
+            const a = positions[idx - 1];
+            const b = positions[idx];
             const unlocked = isLessonUnlocked(lesson, lessonProgress, unlockAll);
             return (
               <g key={`road-${lesson.id}`}>
-                {unlocked && (
-                  <line
-                    x1={prev.mapPos.x}
-                    y1={prev.mapPos.y}
-                    x2={lesson.mapPos.x}
-                    y2={lesson.mapPos.y}
-                    stroke={OUTLINE}
-                    strokeWidth="11"
-                  />
-                )}
+                {unlocked && <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={OUTLINE} strokeWidth="11" />}
                 <line
-                  x1={prev.mapPos.x}
-                  y1={prev.mapPos.y}
-                  x2={lesson.mapPos.x}
-                  y2={lesson.mapPos.y}
+                  x1={a.x}
+                  y1={a.y}
+                  x2={b.x}
+                  y2={b.y}
                   stroke={unlocked ? ZOO_COLORS.trail : 'var(--border-subtle)'}
                   strokeWidth={unlocked ? '6' : '5'}
                   strokeDasharray={unlocked ? undefined : '8 8'}
@@ -352,8 +378,9 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
             );
           })}
 
-          {/* ==================== PIXEL STAGE NODES & GUARDIAN LANDMARKS ==================== */}
-          {LESSONS.map((lesson) => {
+          {/* Stage tiles and the boss landmark */}
+          {worldStages.map((lesson, idx) => {
+            const pos = positions[idx];
             const unlocked = isLessonUnlocked(lesson, lessonProgress, unlockAll);
             const prog = lessonProgress[lesson.id];
             const cleared = Boolean(prog?.cleared);
@@ -376,16 +403,13 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
             return (
               <g
                 key={lesson.id}
-                transform={`translate(${lesson.mapPos.x}, ${lesson.mapPos.y})`}
+                transform={`translate(${pos.x}, ${pos.y})`}
                 onClick={() => {
                   onSelectNode(lesson.id);
-                  if (isSelected && unlocked) {
-                    onPlayLesson(lesson);
-                  }
+                  if (isSelected && unlocked) onPlayLesson(lesson);
                 }}
                 style={{ cursor: unlocked ? 'pointer' : 'not-allowed' }}
               >
-                {/* Selection pixel bracket ring */}
                 {isSelected && (
                   <rect
                     x={-half - 7}
@@ -399,12 +423,10 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
                   />
                 )}
 
-                {isBoss && renderPixelBossLandmark(lesson.world, unlocked, cleared)}
+                {isBoss && renderPixelBossLandmark(scene.landmark, unlocked, cleared)}
 
-                {/* Chibi pixel stage tile (12x12 sprite, filled with the stage color) */}
                 <PixelArt grid={SCENERY.tile} anchor="center" px={(half * 2) / 12} colors={{ F: nodeColor }} />
 
-                {/* Stage Code Label */}
                 <g transform="translate(0, 29)">
                   <rect x="-26" y="-9" width="52" height="17" fill="var(--pixel-ink)" />
                   <text
@@ -415,18 +437,12 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
                     fontWeight="700"
                     fontFamily="JetBrains Mono, monospace"
                   >
-                    {lesson.code.replace(/[🌲🌴🌵❄️]/gu, '★')}
+                    {lesson.code}
                   </text>
                 </g>
 
                 {prog && prog.stars > 0 && (
-                  <text
-                    y="46"
-                    textAnchor="middle"
-                    fontSize="10.5"
-                    fill="#ca8a04"
-                    fontFamily="Silkscreen, monospace"
-                  >
+                  <text y="46" textAnchor="middle" fontSize="10.5" fill="#ca8a04" fontFamily="Silkscreen, monospace">
                     {'★'.repeat(prog.stars)}
                   </text>
                 )}
@@ -434,22 +450,40 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
             );
           })}
 
-          {/* ==================== ANIMATED PIXEL COMPANION SPRITE ==================== */}
-          <g
-            className="map-hero-avatar"
-            style={{
-              transform: `translate(${selectedLesson.mapPos.x}px, ${selectedLesson.mapPos.y - 34}px)`,
-              transition: 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
-              pointerEvents: 'none',
-            }}
-          >
-            <g className="hero-bob-anim">
-              <AnimalMapGraphic animal={selectedAnimal} />
+          {/* Companion standing on the selected stage */}
+          {selectedPos && (
+            <g
+              className="map-hero-avatar"
+              style={{
+                transform: `translate(${selectedPos.x}px, ${selectedPos.y - 34}px)`,
+                transition: 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
+                pointerEvents: 'none',
+              }}
+            >
+              <g className="hero-bob-anim">
+                <AnimalMapGraphic animal={selectedAnimal} />
+              </g>
             </g>
-          </g>
+          )}
+
+          {!worldOpen && (
+            <g>
+              <rect x="330" y="150" width="540" height="50" fill="var(--surface-card)" stroke="var(--pixel-ink)" strokeWidth="3" />
+              <text
+                x="600"
+                y="181"
+                textAnchor="middle"
+                fill="var(--text-main)"
+                fontSize="13"
+                fontWeight="700"
+                fontFamily="Silkscreen, monospace"
+              >
+                {t.map_world_locked}
+              </text>
+            </g>
+          )}
         </svg>
 
-        {/* Minimalist Pixel Legend Strip */}
         <div className="map-legend-strip">
           <span>
             <i className="legend-dot std" /> {t.map_legend_clear_text}
@@ -477,13 +511,13 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
             {selectedLesson.stageMode === 'time-trial' && (
               <span className="stage-mode-pill timer">
                 <Clock size={14} />
-                {t.map_goal_time_trial} 00:{String(selectedLesson.timeLimitSec).padStart(2, '0')}
+                {t.map_goal_time_trial} {formatTime(selectedLesson.timeLimitSec)}
               </span>
             )}
             {selectedLesson.stageMode === 'boss' && (
               <span className="stage-mode-pill boss">
                 <Crown size={14} />
-                {t.map_goal_boss} (00:{String(selectedLesson.timeLimitSec).padStart(2, '0')})
+                {t.map_goal_boss} ({formatTime(selectedLesson.timeLimitSec)})
               </span>
             )}
             {selectedLesson.stageMode === 'standard' && (
@@ -513,8 +547,7 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
             <div className="stage-stat-pill">+{selectedLesson.xpReward} XP</div>
             {selectedProgress?.cleared && (
               <div className="stage-stat-pill best">
-                ★ {t.map_best_record} {selectedProgress.bestWpm} {t.metric_wpm} (
-                {selectedProgress.bestAccuracy}%)
+                ★ {t.map_best_record} {selectedProgress.bestWpm} {t.metric_wpm} ({selectedProgress.bestAccuracy}%)
               </div>
             )}
           </div>
@@ -523,20 +556,12 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
         <div className="stage-inspector-actions">
           {isLessonUnlocked(selectedLesson, lessonProgress, unlockAll) ? (
             <div className="inspector-play-btn-row">
-              <button
-                type="button"
-                className="btn-primary-play"
-                onClick={() => onPlayLesson(selectedLesson)}
-              >
+              <button type="button" className="btn-primary-play" onClick={() => onPlayLesson(selectedLesson)}>
                 <Play size={17} fill="currentColor" />
                 {selectedProgress?.cleared ? t.map_btn_replay : t.map_btn_play}
               </button>
 
-              <button
-                type="button"
-                className="btn-tutorial-outline"
-                onClick={() => onOpenLessonTutorial(selectedLesson)}
-              >
+              <button type="button" className="btn-tutorial-outline" onClick={() => onOpenLessonTutorial(selectedLesson)}>
                 <BookOpen size={16} />
                 {t.map_btn_tutorial}
               </button>
@@ -557,3 +582,8 @@ export const OverworldMap: React.FC<OverworldMapProps> = ({
     </section>
   );
 };
+
+/** 90 -> "01:30", 45 -> "00:45" */
+function formatTime(sec: number): string {
+  return `${pad2(Math.floor(sec / 60))}:${pad2(sec % 60)}`;
+}

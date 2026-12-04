@@ -884,6 +884,146 @@ select {
   border-radius: 0;
 }
 
+.map-world-sub {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* One tab per world, tinted with the world's color */
+.world-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 4px 6px 2px;
+  scrollbar-width: thin;
+}
+
+.world-tab {
+  position: relative;
+  flex: 1 0 auto;
+  min-width: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: var(--surface-card);
+  border: 2px solid var(--border-subtle);
+  border-bottom: 4px solid var(--world-color, var(--border-subtle));
+  border-radius: 0;
+  color: var(--pixel-ink);
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+
+.world-tab:hover {
+  transform: translateY(-2px);
+}
+
+.world-tab:focus-visible {
+  outline: 3px solid var(--world-color, var(--zoo-green));
+  outline-offset: 2px;
+}
+
+.world-tab.active {
+  border-color: var(--world-color, var(--pixel-ink));
+  background: color-mix(in srgb, var(--world-color, transparent) 18%, var(--surface-card));
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+}
+
+.world-tab.locked {
+  opacity: 0.55;
+}
+
+.world-tab-num {
+  font-family: 'Silkscreen', monospace;
+  font-weight: 700;
+  font-size: 0.72rem;
+}
+
+.world-tab-star {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  color: var(--zoo-gold-text);
+}
+
+.map-world-nav {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+.world-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  flex-shrink: 0;
+  background: var(--surface-card);
+  border: 2px solid var(--pixel-ink);
+  box-shadow: 2px 2px 0 var(--pixel-shadow);
+  border-radius: 0;
+  color: var(--pixel-ink);
+  cursor: pointer;
+}
+
+.world-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: none;
+}
+
+.world-arrow:not(:disabled):active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.zoo-selector-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zoo-editor-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Silkscreen', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--pixel-ink);
+  text-decoration: none;
+  background: var(--surface-elevated);
+  border: 2px solid var(--border-subtle);
+  padding: 2px 9px;
+}
+
+.zoo-editor-link:hover {
+  border-color: var(--pixel-ink);
+}
+
+@media (max-width: 560px) {
+  .world-tab {
+    flex: 0 0 auto;
+  }
+
+  .map-world-nav {
+    width: 100%;
+  }
+
+  .map-world-pill {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .zoo-editor-link span {
+    display: none;
+  }
+}
+
 .map-counters {
   display: flex;
   align-items: center;
