@@ -1,0 +1,341 @@
+import React from 'react';
+
+/**
+ * Shared chibi pixel-art renderer for the animals and the scenery.
+ *
+ * A grid is a list of equal-length rows. Every letter is a key of the palette and '.'
+ * is transparent. All sprites share the same dark outline and at most four colors.
+ */
+export interface PixelGrid {
+  palette: Record<string, string>;
+  rows: string[];
+}
+
+export const OUTLINE = '#2b2b2b';
+export const WHITE = '#fbfbf7';
+export const YELLOW = '#f4c430';
+const GREEN = '#5cb85c';
+const DARK_GREEN = '#3a8f4a';
+const BARK = '#8a5a3b';
+const ICE = '#8fd3f4';
+
+/** Habitat and stage colors shared by the map, the legend and the scenery */
+export const ZOO_COLORS = {
+  forest: GREEN,
+  jungle: '#2a9d8f',
+  desert: '#e08a3c',
+  polar: '#3b82c4',
+  standard: '#3b82c4',
+  timer: '#e08a3c',
+  boss: '#c0392b',
+  cleared: GREEN,
+  locked: '#c3c8ce',
+  trail: '#f2c879',
+  wood: BARK,
+};
+
+export const SCENERY = {
+  pine: {
+    palette: { K: OUTLINE, G: GREEN, D: DARK_GREEN, B: BARK },
+    rows: [
+      '.....K.....',
+      '....KGK....',
+      '...KGGDK...',
+      '..KGGGGDK..',
+      '...KGGDK...',
+      '..KGGGGDK..',
+      '.KGGGGGGDK.',
+      '..KGGGGDK..',
+      '.KGGGGGGDK.',
+      'KGGGGGGGGDK',
+      'KKKKKKKKKKK',
+      '....KBK....',
+      '....KBK....',
+      '....KKK....',
+    ],
+  },
+  // Guardian Oak, the forest boss: a round canopy over a trunk with a face
+  oak: {
+    palette: { K: OUTLINE, G: GREEN, D: DARK_GREEN, B: BARK },
+    rows: [
+      '.....KKKKKK.....',
+      '...KKGGGGGGKK...',
+      '..KGGGGGGGGDDK..',
+      '.KGGGGGGGGGGDDK.',
+      '.KGGGGGGGGGGGDK.',
+      'KGGGGGGGGGGGGDDK',
+      'KGGGGGGGGGGGGGDK',
+      'KDGGGGGGGGGGGDDK',
+      '.KDDGGGGGGGGDDK.',
+      '..KKDDDDDDDDKK..',
+      '....KBBBBBBK....',
+      '....KBKBBKBK....',
+      '....KBBBBBBK....',
+      '...KBBBBBBBBK...',
+      '...KKKKKKKKKK...',
+    ],
+  },
+  palm: {
+    palette: { K: OUTLINE, G: GREEN, B: '#c8955c' },
+    rows: [
+      '..KKKK..KKKK..',
+      '.KGGGGKKGGGGK.',
+      'KGGKKGGGGKKGGK',
+      'KGK..KGGK..KGK',
+      'KK...KBBK...KK',
+      '.....KBBK.....',
+      '......KBBK....',
+      '......KBBK....',
+      '.....KBBK.....',
+      '.....KBBK.....',
+      '......KBBK....',
+      '......KBBK....',
+      '.....KKKKKK...',
+    ],
+  },
+  bamboo: {
+    palette: { K: OUTLINE, G: GREEN, D: DARK_GREEN },
+    rows: [
+      '..KK...',
+      '.KGDK..',
+      '.KGDK..',
+      '.KGDKK.',
+      '.KKKKGK',
+      '.KGDKK.',
+      '.KGDK..',
+      '.KGDK..',
+      '.KKKK..',
+      '.KGDK..',
+      '.KGDK..',
+      'KKGDK..',
+      'KGKDK..',
+      'KKGDK..',
+      '.KGDK..',
+      '.KKKK..',
+    ],
+  },
+  bush: {
+    palette: { K: OUTLINE, G: GREEN, D: DARK_GREEN },
+    rows: [
+      '..KKK.KKK...',
+      '.KGGGKGGGKK.',
+      'KGGGGGGGGGDK',
+      'KDGGGGGGGDDK',
+      '.KKKKKKKKKK.',
+    ],
+  },
+  cactus: {
+    palette: { K: OUTLINE, G: GREEN, D: DARK_GREEN, P: '#f28fb0' },
+    rows: [
+      '.....KK.....',
+      '....KPPK....',
+      '....KGGK....',
+      '.KK.KGDK....',
+      'KGGKKGDK.KK.',
+      'KGDKKGDKKGGK',
+      'KGDKKGDKKGDK',
+      'KGDDGGDKKGDK',
+      '.KKDGGDGGGDK',
+      '...KGGDDDKK.',
+      '....KGDK....',
+      '....KGDK....',
+      '....KGDK....',
+      '..KKKKKKKK..',
+    ],
+  },
+  cactusSmall: {
+    palette: { K: OUTLINE, G: GREEN, D: DARK_GREEN },
+    rows: [
+      '..KK....',
+      '.KGGK...',
+      '.KGDK.KK',
+      'KKGDKKGK',
+      'KGGDGGDK',
+      '.KKGDKK.',
+      '..KGDK..',
+      '..KGDK..',
+      '.KKKKKK.',
+    ],
+  },
+  rock: {
+    palette: { K: OUTLINE, R: '#a8adb3', L: '#cdd1d5' },
+    rows: ['..KKKK..', '.KLLRRK.', 'KLRRRRRK', 'KKKKKKKK'],
+  },
+  // Golden Pyramid, the desert boss
+  pyramid: {
+    palette: { K: OUTLINE, S: '#f2c879', O: '#d9a441' },
+    rows: [
+      '.......KK.......',
+      '......KSOK......',
+      '.....KSSOOK.....',
+      '....KKKKKKKK....',
+      '....KSSSSOOK....',
+      '...KSSSSSOOOK...',
+      '..KKKKKKKKKKKK..',
+      '..KSSSSKKSSOOK..',
+      '.KSSSSSKKSSOOOK.',
+      'KKKKKKKKKKKKKKKK',
+    ],
+  },
+  // Jungle Temple, the jungle boss
+  temple: {
+    palette: { K: OUTLINE, L: '#8fd1c4', T: '#2a9d8f', G: GREEN },
+    rows: [
+      '.....KKKKKK.....',
+      '.....KLLLTK.....',
+      '...KKKKKKKKKK...',
+      '...KLLLLLLLTK...',
+      '...KLLLKKLLTK...',
+      '.KKKKKKKKKKKKKK.',
+      '.KLLLLLKKLLLLTK.',
+      '.KLGLLLKKLLGLTK.',
+      'KKKKKKKKKKKKKKKK',
+    ],
+  },
+  // Polar Citadel, the South Pole boss
+  igloo: {
+    palette: { K: OUTLINE, W: WHITE, I: ICE },
+    rows: [
+      '.....KKKKKK.....',
+      '...KKWWWWWWKK...',
+      '..KWWWWWWWWWIK..',
+      '.KIIIIIIIIIIIIK.',
+      '.KWWWKWWWWKWWIK.',
+      'KIIIIIKKKKIIIIIK',
+      'KWWWWKKKKKKWWWIK',
+      'KWWKWKKKKKKWKWIK',
+      'KKKKKKKKKKKKKKKK',
+    ],
+  },
+  glacier: {
+    palette: { K: OUTLINE, W: WHITE, I: ICE, B: '#3b82c4' },
+    rows: [
+      '......KK......',
+      '.....KWWK.....',
+      '....KWWWWK....',
+      '...KIWWIWIK...',
+      '..KIIIIIIBBK..',
+      '.KIIIIIIIIBBK.',
+      'KIIIIIIIIIIBBK',
+      'KKKKKKKKKKKKKK',
+    ],
+  },
+  cloud: {
+    palette: { K: OUTLINE, W: WHITE, C: '#d8dde3' },
+    rows: [
+      '....KKK..KKK....',
+      '...KWWWKKWWWK...',
+      '.KKWWWWWWWWWWKK.',
+      'KWWWWWWWWWWWWWWK',
+      'KWWWWWWWWWWWWWWK',
+      'KCCWWWWWWWWWWCCK',
+      '.KKKKKKKKKKKKKK.',
+    ],
+  },
+  moon: {
+    palette: { K: OUTLINE, Y: YELLOW },
+    rows: ['..KKK...', '.KYYK...', 'KYYK....', 'KYYK....', 'KYYK....', 'KYYYK..K', '.KYYYYYK', '..KKKKK.'],
+  },
+  star: {
+    palette: { K: OUTLINE, Y: YELLOW },
+    rows: ['..K..', '.KYK.', 'KYYYK', '.KYK.', '..K..'],
+  },
+  flag: {
+    palette: { K: OUTLINE, W: WHITE, R: '#c0392b' },
+    rows: [
+      '.KK.......',
+      '.KWKKKK...',
+      '.KWKRRRKK.',
+      '.KWKRRRRRK',
+      '.KWKRRRKK.',
+      '.KWKKKK...',
+      '.KWK......',
+      '.KWK......',
+      '.KWK......',
+      'KKKKK.....',
+    ],
+  },
+  // Map stage tile: F is filled in with the stage color
+  tile: {
+    palette: { K: OUTLINE, W: WHITE, F: '#3b82c4' },
+    rows: [
+      '.KKKKKKKKKK.',
+      'KWWFFFFFFFFK',
+      'KWFFFFFFFFFK',
+      'KFFFFFFFFFFK',
+      'KFFFFFFFFFFK',
+      'KFFFFFFFFFFK',
+      'KFFFFFFFFFFK',
+      'KFFFFFFFFFFK',
+      'KFFFFFFFFFFK',
+      'KFFFFFFFFFFK',
+      'KKKKKKKKKKKK',
+      '.KKKKKKKKKK.',
+    ],
+  },
+} satisfies Record<string, PixelGrid>;
+
+export type SceneryId = keyof typeof SCENERY;
+
+interface PixelArtProps {
+  grid: PixelGrid;
+  /** Anchor point in the parent SVG's units */
+  x?: number;
+  y?: number;
+  /** Size of one sprite pixel in the parent SVG's units */
+  px?: number;
+  /** Where (x, y) sits on the sprite */
+  anchor?: 'top-left' | 'bottom-center' | 'center';
+  /** Replaces palette entries, e.g. a stage tile's fill */
+  colors?: Record<string, string>;
+  /** Paints every pixel in one color, for silhouettes */
+  mono?: string;
+  opacity?: number;
+}
+
+export const PixelArt: React.FC<PixelArtProps> = ({
+  grid,
+  x = 0,
+  y = 0,
+  px = 2.6,
+  anchor = 'top-left',
+  colors,
+  mono,
+  opacity,
+}) => {
+  const width = Math.max(...grid.rows.map((r) => r.length)) * px;
+  const height = grid.rows.length * px;
+  const left = anchor === 'top-left' ? x : x - width / 2;
+  const top = anchor === 'top-left' ? y : anchor === 'center' ? y - height / 2 : y - height;
+
+  const rects: React.ReactNode[] = [];
+  grid.rows.forEach((row, r) => {
+    for (let c = 0; c < row.length; c++) {
+      const ch = row[c];
+      if (ch === '.') continue;
+      rects.push(
+        <rect
+          key={`${r}-${c}`}
+          x={left + c * px}
+          y={top + r * px}
+          width={px + 0.15}
+          height={px + 0.15}
+          fill={mono ?? colors?.[ch] ?? grid.palette[ch]}
+        />
+      );
+    }
+  });
+
+  return (
+    <g shapeRendering="crispEdges" opacity={opacity}>
+      {rects}
+    </g>
+  );
+};
+
+/** Shorthand for a scenery sprite standing on the ground at (x, y) */
+export const Scenery: React.FC<Omit<PixelArtProps, 'grid'> & { id: SceneryId }> = ({
+  id,
+  anchor = 'bottom-center',
+  ...rest
+}) => <PixelArt grid={SCENERY[id]} anchor={anchor} {...rest} />;

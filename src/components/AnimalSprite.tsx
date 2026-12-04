@@ -1,5 +1,6 @@
 import React from 'react';
 import { AnimalId } from '../types';
+import { OUTLINE, PixelArt, PixelGrid, WHITE, YELLOW } from './PixelArt';
 
 /**
  * Chibi pixel-art sprites (`shapeRendering="crispEdges"`): big heads, small bodies,
@@ -9,11 +10,7 @@ import { AnimalId } from '../types';
  * palette, and '.' is transparent. Locked animals (`monoOnly`) render as a plain
  * silhouette in the theme's pixel ink.
  */
-const OUTLINE = '#2b2b2b';
-const WHITE = '#fbfbf7';
-const YELLOW = '#f4c430';
-
-const PIXEL_GRIDS: Record<AnimalId, { palette: Record<string, string>; rows: string[] }> = {
+const PIXEL_GRIDS: Record<AnimalId, PixelGrid> = {
   // Pixel T-Rex: charcoal body with a white eye highlight
   dino: {
     palette: { K: OUTLINE, D: '#5b5b63', W: WHITE },
@@ -179,33 +176,16 @@ const PIXEL_GRIDS: Record<AnimalId, { palette: Record<string, string>; rows: str
 export const AnimalMapGraphic: React.FC<{ animal: AnimalId; monoOnly?: boolean }> = ({
   animal,
   monoOnly = false,
-}) => {
-  const spec = PIXEL_GRIDS[animal] ?? PIXEL_GRIDS.turtle;
-  const px = 2.6; // 16 * 2.6 = 41.6px crisp sprite centered at (0, 0)
-  const offsetX = -21;
-  const offsetY = -20;
-
-  const rects: React.ReactNode[] = [];
-  spec.rows.forEach((row, r) => {
-    for (let c = 0; c < row.length; c++) {
-      const ch = row[c];
-      if (ch === '.') continue;
-      const fill = monoOnly ? 'var(--pixel-ink)' : spec.palette[ch];
-      rects.push(
-        <rect
-          key={`${r}-${c}`}
-          x={offsetX + c * px}
-          y={offsetY + r * px}
-          width={px + 0.15}
-          height={px + 0.15}
-          fill={fill}
-        />
-      );
-    }
-  });
-
-  return <g shapeRendering="crispEdges">{rects}</g>;
-};
+}) => (
+  // 16 * 2.6 = 41.6px crisp sprite centered at (0, 0)
+  <PixelArt
+    grid={PIXEL_GRIDS[animal] ?? PIXEL_GRIDS.turtle}
+    x={-21}
+    y={-20}
+    px={2.6}
+    mono={monoOnly ? 'var(--pixel-ink)' : undefined}
+  />
+);
 
 export const AnimalAvatarSvg: React.FC<{
   animal: AnimalId;
