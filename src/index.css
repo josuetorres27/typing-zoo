@@ -1923,23 +1923,9 @@ select {
   font-size: 1.15rem;
 }
 
-.result-rewards-chips {
-  display: flex;
-  gap: 8px;
-}
-
-.reward-chip {
-  padding: 5px 12px;
-  border-radius: 0;
-  font-family: 'Silkscreen', monospace;
-  font-weight: 700;
-  font-size: 0.8rem;
-  border: 2px solid var(--border-subtle);
-}
-
 .result-stats-strip {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
   padding: 14px 16px;
   background: var(--surface-elevated);

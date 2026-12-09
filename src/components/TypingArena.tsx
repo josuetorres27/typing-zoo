@@ -649,11 +649,6 @@ export const TypingArena: React.FC<TypingArenaProps> = ({
                 </h3>
               )}
             </div>
-
-            <div className="result-rewards-chips">
-              <span className="reward-chip xp">+{finishedResult.record.xpEarned} XP</span>
-              <span className="reward-chip coins">+{finishedResult.coinsEarned} ◆</span>
-            </div>
           </div>
 
           <div className="result-stats-strip">
@@ -666,14 +661,6 @@ export const TypingArena: React.FC<TypingArenaProps> = ({
             <div>
               <span>{t.res_accuracy}</span>
               <strong>{finishedResult.record.accuracy}%</strong>
-            </div>
-            <div>
-              <span>{t.res_time}</span>
-              <strong>{finishedResult.record.durationSec}s</strong>
-            </div>
-            <div>
-              <span>{t.res_max_combo}</span>
-              <strong>x{finishedResult.record.maxCombo}</strong>
             </div>
           </div>
 

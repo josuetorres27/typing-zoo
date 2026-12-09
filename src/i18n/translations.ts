@@ -123,8 +123,6 @@ export interface TranslationDictionary {
   res_low_accuracy: string;
   res_speed: string;
   res_accuracy: string;
-  res_time: string;
-  res_max_combo: string;
   btn_next_stage: string;
   btn_try_again: string;
   btn_back_to_map: string;
@@ -295,8 +293,6 @@ export const I18N: Record<Language, TranslationDictionary> = {
     res_low_accuracy: 'Accuracy below minimum target',
     res_speed: 'Speed',
     res_accuracy: 'Accuracy',
-    res_time: 'Time',
-    res_max_combo: 'Max Combo',
     btn_next_stage: 'Next Stage',
     btn_try_again: 'Try Again',
     btn_back_to_map: 'Back to Map',
@@ -463,8 +459,6 @@ export const I18N: Record<Language, TranslationDictionary> = {
     res_low_accuracy: 'Precisión por debajo del mínimo',
     res_speed: 'Velocidad',
     res_accuracy: 'Precisión',
-    res_time: 'Tiempo',
-    res_max_combo: 'Racha Máx',
     btn_next_stage: 'Siguiente Nivel',
     btn_try_again: 'Intentar de nuevo',
     btn_back_to_map: 'Volver al Mapa',
