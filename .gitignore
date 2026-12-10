@@ -4,3 +4,9 @@ dist/
 .DS_Store
 .env*
 
+
+# Firebase CLI agent skills and its cache
+.agents/
+.claude/
+skills-lock.json
+.firebase/
