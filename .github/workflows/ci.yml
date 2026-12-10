@@ -31,3 +31,44 @@ jobs:
 
       - name: Type-check and build
         run: npm run build
+
+  deploy:
+    name: Deploy to Firebase Hosting
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy
+      cancel-in-progress: true
+    env:
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TYPING_ZOO_E6E40 }}
+
+    steps:
+      - name: Skip when the Firebase secret is missing
+        if: env.FIREBASE_SERVICE_ACCOUNT == ''
+        run: echo "::notice::FIREBASE_SERVICE_ACCOUNT_TYPING_ZOO_E6E40 is not set, so nothing was deployed."
+
+      - name: Check out repository
+        if: env.FIREBASE_SERVICE_ACCOUNT != ''
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        if: env.FIREBASE_SERVICE_ACCOUNT != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build the game into dist/
+        if: env.FIREBASE_SERVICE_ACCOUNT != ''
+        run: |
+          npm ci
+          npm run build
+
+      - name: Deploy to the live channel
+        if: env.FIREBASE_SERVICE_ACCOUNT != ''
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ env.FIREBASE_SERVICE_ACCOUNT }}
+          channelId: live
+          projectId: typing-zoo-e6e40
