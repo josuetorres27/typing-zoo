@@ -1,5 +1,6 @@
 # Typing Zoo
 
+[![Live Site](https://img.shields.io/badge/Live_Site-typing.josuetorressibaja.com-3b82f6?style=flat-square&logo=firebase&logoColor=white)](https://typing.josuetorressibaja.com/)
 [![Language](https://img.shields.io/badge/Language-TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![UI](https://img.shields.io/badge/UI-React%2018-61dafb?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Build-Vite-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
@@ -98,7 +99,7 @@ A small Piskel-style pixel editor for drawing and tweaking the game's sprites, a
 
 ```text
 typing-zoo/
-├── .github/workflows/ci.yml     # Tests, type check and build on every push and pull request
+├── .github/workflows/ci.yml     # Tests, type check and build, then the deploy from main
 ├── index.html
 ├── src/
 │   ├── main.tsx                 # Entry point, opens the sprite editor at #editor
@@ -139,7 +140,8 @@ typing-zoo/
 │   └── i18n/
 │       ├── index.ts
 │       └── translations.ts
-├── firebase.json                # Firebase Hosting config for dist/ (no project linked yet)
+├── .firebaserc                  # Links the repo to the typing-zoo-e6e40 Firebase project
+├── firebase.json                # Firebase Hosting config for dist/ and its cache headers
 ├── package.json
 ├── tsconfig.json
 └── vite.config.ts             # Vite build, Vitest settings and the dev-only sprite save endpoint
@@ -186,6 +188,21 @@ npm run test:watch
 ```
 
 They cover the game logic in `src/utils` (ranks, stage grading, achievements, the saved profile, the adaptive drills and the sprite editor) and the data in `src/data` (curriculum, keyboard layouts, animals and translations). They also check that every sprite paints only colors from its palette, and that every animal is 16×16 with at most four colors. GitHub Actions runs them, together with the type check and the build, on every push and pull request.
+
+---
+
+## Deployment
+
+Every push to `main` runs the tests, the type check and the build in GitHub Actions and, if they pass, deploys `dist/` to Firebase Hosting, served at [https://typing.josuetorressibaja.com/](https://typing.josuetorressibaja.com/) (the default `typing-zoo-e6e40.web.app` address keeps working too). The deploy job needs the `FIREBASE_SERVICE_ACCOUNT_TYPING_ZOO_E6E40` repository secret, which `firebase init hosting:github` creates; without it the job skips the deploy and leaves a notice.
+
+To deploy by hand:
+
+```bash
+npm run build
+firebase deploy --only hosting
+```
+
+The hashed files under `/assets` are cached for a year, and the page is revalidated on every visit.
 
 ---
 
