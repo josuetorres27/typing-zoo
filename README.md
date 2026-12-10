@@ -7,7 +7,7 @@
 [![Audio](https://img.shields.io/badge/Audio-Web%20Audio%20API-orange?style=flat-square)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
 [![i18n](https://img.shields.io/badge/i18n-ES%20%7C%20EN-purple?style=flat-square)](#languages-and-keyboard-layouts)
 [![CI](https://img.shields.io/github/actions/workflow/status/josuetorres27/typing-zoo/ci.yml?style=flat-square&logo=githubactions&logoColor=white&label=CI)](https://github.com/josuetorres27/typing-zoo/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/Tests-164%20Passing-success?style=flat-square&logo=vitest&logoColor=white)](#test)
+[![Tests](https://img.shields.io/badge/Tests-172%20Passing-success?style=flat-square&logo=vitest&logoColor=white)](#test)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](https://opensource.org/licenses/MIT)
 
 A gamified touch typing game where the student travels across a zoo map, one world at a time, learning the keyboard row by row. Every stage teaches a few new keys, and every world has its own animal companion.
@@ -100,7 +100,12 @@ A small Piskel-style pixel editor for drawing and tweaking the game's sprites, a
 ```text
 typing-zoo/
 ├── .github/workflows/ci.yml     # Tests, type check and build, then the deploy from main
-├── index.html
+├── index.html                   # Page shell: title, description, link previews and icons
+├── public/                      # Copied as is into dist/
+│   ├── favicon.ico, favicon.svg # The pixel-art turtle, plus apple-touch-icon and 192/512 px icons
+│   ├── og-image.png             # Link preview image (1200×630)
+│   ├── site.webmanifest
+│   └── robots.txt, sitemap.xml  # Search engine files for typing.josuetorressibaja.com
 ├── src/
 │   ├── main.tsx                 # Entry point, opens the sprite editor at #editor
 │   ├── App.tsx                  # Game flow: title, onboarding, map, lessons, stats
@@ -180,14 +185,14 @@ npm run preview
 
 ### Test
 
-Run the 164 unit tests once, or keep them running while you edit:
+Run the 172 unit tests once, or keep them running while you edit:
 
 ```bash
 npm test
 npm run test:watch
 ```
 
-They cover the game logic in `src/utils` (ranks, stage grading, achievements, the saved profile, the adaptive drills and the sprite editor) and the data in `src/data` (curriculum, keyboard layouts, animals and translations). They also check that every sprite paints only colors from its palette, and that every animal is 16×16 with at most four colors. GitHub Actions runs them, together with the type check and the build, on every push and pull request.
+They cover the game logic in `src/utils` (ranks, stage grading, achievements, the saved profile, the adaptive drills and the sprite editor) and the data in `src/data` (curriculum, keyboard layouts, animals and translations). They also check the page's search and preview tags, the icons and the search engine files, and that every sprite paints only colors from its palette, and that every animal is 16×16 with at most four colors. GitHub Actions runs them, together with the type check and the build, on every push and pull request.
 
 ---
 
