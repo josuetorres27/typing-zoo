@@ -220,7 +220,7 @@ The hashed files under `/assets` are cached for a year, and the page is revalida
 
 Guests keep their progress in `localStorage`. Signed-in players keep it in Firestore at `users/{uid}`, and on sign-in whatever they played as a guest is added to the account, keeping the best result of every stage. Signing out leaves the device as a fresh guest, with its settings. To turn accounts on:
 
-1. In the Firebase console, add a Web app to the project and paste its config into `src/firebase/config.ts`.
+1. The "Typing Zoo" Web app is registered and its config is in `src/firebase/config.ts`.
 2. Enable Google in Authentication > Sign-in method.
 3. Create the Firestore database and deploy the rules: `npx firebase-tools deploy --only firestore:rules`.
 4. Add `typing.josuetorressibaja.com` to Authentication > Settings > Authorized domains.

@@ -4,8 +4,7 @@
 // mode only, where progress is saved just on the player's device.
 //
 // Setup for the typing-zoo-e6e40 project:
-//   1. Firebase console > Project settings > General > Your apps > Add a Web app,
-//      then paste its config object below.
+//   1. Web app "Typing Zoo" registered; its config is below (done).
 //   2. Authentication > Sign-in method > enable Google.
 //   3. Firestore Database > Create database, then publish the rules in
 //      /firestore.rules with `npx firebase-tools deploy --only firestore:rules`.
@@ -25,4 +24,11 @@ export interface FirebaseWebConfig {
   appId: string;
 }
 
-export const FIREBASE_CONFIG: FirebaseWebConfig | null = null;
+export const FIREBASE_CONFIG: FirebaseWebConfig | null = {
+  apiKey: 'AIzaSyBTOtsL0fhHfkpwHQnA3aTFMXRlH7YFrCU',
+  authDomain: 'typing-zoo-e6e40.firebaseapp.com',
+  projectId: 'typing-zoo-e6e40',
+  storageBucket: 'typing-zoo-e6e40.firebasestorage.app',
+  messagingSenderId: '953117729319',
+  appId: '1:953117729319:web:2b0c5007c7af9b4f432402',
+};
