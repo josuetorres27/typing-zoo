@@ -170,6 +170,19 @@ export interface TranslationDictionary {
   settings_sandbox_note: string;
   settings_reset_btn: string;
   settings_reset_confirm: string;
+  account_title: string;
+  account_guest: string;
+  account_guest_sub: string;
+  account_signed_sub: string;
+  account_sign_in: string;
+  account_sign_out: string;
+  account_not_enabled: string;
+  account_sign_in_note: string;
+  account_welcome: string;
+  account_signed_out: string;
+  account_sync_error: string;
+  account_sign_in_error: string;
+  account_open_aria: string;
   settings_reset_yes: string;
   settings_reset_cancel: string;
 
@@ -338,6 +351,19 @@ export const I18N: Record<Language, TranslationDictionary> = {
     settings_sandbox_note: 'Preview every natural habitat and play with any Zoo animal immediately.',
     settings_reset_btn: 'Reset all saved progress',
     settings_reset_confirm: 'Are you sure?',
+    account_title: 'Account',
+    account_guest: 'Guest',
+    account_guest_sub: 'Your progress is saved only on this device.',
+    account_signed_sub: 'Your progress is saved to your account and follows you to any device.',
+    account_sign_in: 'Sign in with Google',
+    account_sign_out: 'Sign out',
+    account_not_enabled: 'Accounts are not enabled on this site yet. In the meantime, your progress is saved on this device.',
+    account_sign_in_note: 'Sign in to save your progress in the cloud. What you have already played here is added to your account.',
+    account_welcome: 'Hi, {name}. Your progress is now saved to your account.',
+    account_signed_out: 'Signed out. This device is back in guest mode.',
+    account_sync_error: 'Your account could not be synced. Your progress is still on this device.',
+    account_sign_in_error: 'Could not sign in.',
+    account_open_aria: 'Account',
     settings_reset_yes: 'Yes, reset everything',
     settings_reset_cancel: 'Cancel',
 
@@ -504,6 +530,19 @@ export const I18N: Record<Language, TranslationDictionary> = {
     settings_sandbox_note: 'Prueba cualquier bioma y elige cualquier animal del Zoo de inmediato.',
     settings_reset_btn: 'Borrar progreso guardado',
     settings_reset_confirm: '¿Seguro?',
+    account_title: 'Cuenta',
+    account_guest: 'Invitado',
+    account_guest_sub: 'Tu progreso se guarda solo en este dispositivo.',
+    account_signed_sub: 'Tu progreso se guarda en tu cuenta y te sigue a cualquier dispositivo.',
+    account_sign_in: 'Iniciar sesión con Google',
+    account_sign_out: 'Cerrar sesión',
+    account_not_enabled: 'Las cuentas todavía no están activadas en este sitio. Mientras tanto, tu progreso se guarda en este dispositivo.',
+    account_sign_in_note: 'Inicia sesión para guardar tu progreso en la nube. Lo que ya jugaste aquí se suma a tu cuenta.',
+    account_welcome: 'Hola, {name}. Tu progreso ahora se guarda en tu cuenta.',
+    account_signed_out: 'Sesión cerrada. Este dispositivo vuelve a modo invitado.',
+    account_sync_error: 'No se pudo sincronizar tu cuenta. Tu progreso sigue en este dispositivo.',
+    account_sign_in_error: 'No se pudo iniciar sesión.',
+    account_open_aria: 'Cuenta',
     settings_reset_yes: 'Sí, reiniciar de cero',
     settings_reset_cancel: 'Cancelar',
 

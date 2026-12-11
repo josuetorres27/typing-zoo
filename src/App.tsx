@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import {
   AnimalId,
@@ -19,9 +19,12 @@ import {
   getTodayIso,
   isLessonUnlocked,
   loadProfile,
-  saveProfile,
 } from './utils/gamification';
+import { HISTORY_LIMIT } from './utils/profileMerge';
+import { Account, createFirebaseBackend } from './utils/account';
+import { FIREBASE_CONFIG } from './firebase/config';
 import { applyDocumentLanguage, useTranslations } from './i18n';
+import { I18N } from './i18n/translations';
 import { LanguageSwitch } from './components/LanguageSwitch';
 import { TitleScreen } from './components/TitleScreen';
 import { OnboardingPrologue } from './components/OnboardingPrologue';
@@ -31,9 +34,19 @@ import { LessonTutorialView } from './components/LessonTutorialView';
 import { TypingArena } from './components/TypingArena';
 import { StatsView } from './components/StatsView';
 import { SettingsDialog } from './components/SettingsDialog';
+import { AccountAvatar, AccountView } from './components/AccountPanel';
 import { HelpCircle, Home, Keyboard, Moon, Settings, Sun, Volume2, VolumeX } from 'lucide-react';
 
 type ActiveTab = 'map' | 'practice' | 'smart' | 'stats';
+
+/** One account per page: guest mode until FIREBASE_CONFIG is filled in */
+const account = new Account({
+  backend: FIREBASE_CONFIG
+    ? createFirebaseBackend(FIREBASE_CONFIG, () =>
+        document.documentElement.lang === 'en' ? 'Player' : 'Jugador'
+      )
+    : null,
+});
 type AppScreen = 'title' | 'prologue' | 'hub';
 
 function navigateWithViewTransition(updateDom: () => void, focusElementId?: string) {
@@ -92,8 +105,86 @@ export const App: React.FC = () => {
   }, [lang]);
 
   useEffect(() => {
-    saveProfile(profile);
+    account.persist(profile);
   }, [profile]);
+
+  // ── Account ────────────────────────────────────────────
+  const [accountView, setAccountView] = useState<AccountView>({
+    user: account.user,
+    cloudAvailable: account.cloudAvailable,
+    busy: false,
+  });
+  const signingIn = useRef(false);
+  const signingOut = useRef(false);
+  const langRef = useRef(lang);
+  langRef.current = lang;
+  const selectedAnimalRef = useRef(profile.selectedAnimal);
+  selectedAnimalRef.current = profile.selectedAnimal;
+
+  const showNotice = useCallback((title: string) => {
+    setToastBanner({
+      animal: selectedAnimalRef.current,
+      label: I18N[langRef.current].account_title.toUpperCase(),
+      title,
+    });
+    setTimeout(() => setToastBanner(null), 4500);
+  }, []);
+
+  useEffect(() => {
+    const off = account.onChange((ev, acc) => {
+      const tr = I18N[langRef.current];
+      setAccountView({ user: acc.user, cloudAvailable: acc.cloudAvailable, busy: false });
+      if (ev.type === 'error') {
+        signingIn.current = false;
+        showNotice(tr.account_sync_error);
+        return;
+      }
+      setProfile(ev.profile);
+      if (ev.user && signingIn.current) {
+        signingIn.current = false;
+        showNotice(tr.account_welcome.replace('{name}', ev.user.name.split(' ')[0]));
+      }
+      if (!ev.user && signingOut.current) {
+        signingOut.current = false;
+        showNotice(tr.account_signed_out);
+      }
+    });
+    void account.init();
+    const flush = () => {
+      void account.flush();
+    };
+    window.addEventListener('pagehide', flush);
+    return () => {
+      off();
+      window.removeEventListener('pagehide', flush);
+    };
+  }, [showNotice]);
+
+  const handleSignIn = useCallback(async () => {
+    signingIn.current = true;
+    setAccountView((v) => ({ ...v, busy: true }));
+    try {
+      await account.signIn();
+    } catch (e) {
+      signingIn.current = false;
+      const code = (e as { code?: string } | null)?.code;
+      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+        showNotice(I18N[langRef.current].account_sign_in_error);
+      }
+    } finally {
+      setAccountView((v) => ({ ...v, busy: false }));
+    }
+  }, [showNotice]);
+
+  const handleSignOut = useCallback(async () => {
+    signingOut.current = true;
+    setAccountView((v) => ({ ...v, busy: true }));
+    try {
+      await account.signOut();
+    } finally {
+      setAccountView((v) => ({ ...v, busy: false }));
+    }
+  }, []);
 
   const updateSettings = useCallback((patch: Partial<UserProfileState['settings']>) => {
     setProfile((prev) => ({
@@ -264,7 +355,7 @@ export const App: React.FC = () => {
           }
         }
 
-        const nextHistory = [record, ...prev.history].slice(0, 50);
+        const nextHistory = [record, ...prev.history].slice(0, HISTORY_LIMIT);
 
         const newlyUnlockedAnimal = ANIMALS.find(
           (a) =>
@@ -556,6 +647,16 @@ export const App: React.FC = () => {
 
                 <button
                   type="button"
+                  className={`util-icon-btn account-nav-btn ${accountView.user ? 'signed-in' : ''}`}
+                  onClick={() => setSettingsOpen(true)}
+                  aria-label={accountView.user ? `${t.account_open_aria} · ${accountView.user.name}` : t.account_open_aria}
+                  title={accountView.user ? `${t.account_open_aria} · ${accountView.user.name}` : t.account_open_aria}
+                >
+                  <AccountAvatar user={accountView.user} />
+                </button>
+
+                <button
+                  type="button"
                   className="util-icon-btn"
                   onClick={() => setSettingsOpen(true)}
                   aria-label={t.aria_open_settings}
@@ -711,6 +812,9 @@ export const App: React.FC = () => {
             return nextVal;
           });
         }}
+        account={accountView}
+        onSignIn={handleSignIn}
+        onSignOut={handleSignOut}
         onResetProgress={() => {
           const fresh = createDefaultProfile();
           setProfile(fresh);

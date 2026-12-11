@@ -681,6 +681,23 @@ select {
   border-color: var(--pixel-ink);
 }
 
+.account-nav-btn {
+  overflow: hidden;
+  padding: 0;
+}
+
+.account-nav-btn.signed-in {
+  border-color: var(--pixel-ink);
+}
+
+.account-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: auto;
+  display: block;
+}
+
 .util-icon-btn.active-help {
   border-color: var(--zoo-orange);
   color: var(--zoo-orange-text);
@@ -2237,6 +2254,54 @@ dialog::backdrop {
   display: flex;
   flex-direction: column;
   gap: 5px;
+}
+
+.account-panel {
+  padding: 12px;
+  border: 2px solid var(--border-subtle);
+  background: var(--surface-elevated);
+}
+
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.account-avatar {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid var(--pixel-ink);
+  background: var(--surface-card);
+  color: var(--pixel-ink);
+}
+
+.account-who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.account-who strong {
+  overflow-wrap: anywhere;
+}
+
+.account-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.account-row button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .setting-group label,

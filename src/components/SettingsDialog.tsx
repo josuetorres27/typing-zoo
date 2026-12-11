@@ -3,6 +3,7 @@ import { KeyboardLayoutId, Language, SoundProfile, UserProfileState } from '../t
 import { ANIMALS, isAnimalUnlocked } from '../data/animals';
 import { useTranslations } from '../i18n';
 import { AnimalAvatarSvg } from './AnimalSprite';
+import { AccountPanel, AccountView } from './AccountPanel';
 import { Lock, X } from 'lucide-react';
 
 interface SettingsDialogProps {
@@ -14,6 +15,9 @@ interface SettingsDialogProps {
   onUpdateSettings: (patch: Partial<UserProfileState['settings']>) => void;
   onToggleUnlockAll: () => void;
   onResetProgress: () => void;
+  account: AccountView;
+  onSignIn: () => void;
+  onSignOut: () => void;
 }
 
 export const SettingsDialog: React.FC<SettingsDialogProps> = ({
@@ -25,6 +29,9 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
   onUpdateSettings,
   onToggleUnlockAll,
   onResetProgress,
+  account,
+  onSignIn,
+  onSignOut,
 }) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [nameDraft, setNameDraft] = useState(profile.username);
@@ -112,6 +119,8 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
         </div>
 
         <div className="modal-body">
+          <AccountPanel lang={lang} account={account} onSignIn={onSignIn} onSignOut={onSignOut} />
+
           {/* Player Name */}
           <div className="setting-group">
             <label htmlFor="player-name-input">{t.settings_player_name}</label>
