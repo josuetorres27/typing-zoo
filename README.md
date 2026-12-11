@@ -7,12 +7,12 @@
 [![Audio](https://img.shields.io/badge/Audio-Web%20Audio%20API-orange?style=flat-square)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
 [![i18n](https://img.shields.io/badge/i18n-ES%20%7C%20EN-purple?style=flat-square)](#languages-and-keyboard-layouts)
 [![CI](https://img.shields.io/github/actions/workflow/status/josuetorres27/typing-zoo/ci.yml?style=flat-square&logo=githubactions&logoColor=white&label=CI)](https://github.com/josuetorres27/typing-zoo/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/Tests-172%20Passing-success?style=flat-square&logo=vitest&logoColor=white)](#test)
+[![Tests](https://img.shields.io/badge/Tests-185%20Passing-success?style=flat-square&logo=vitest&logoColor=white)](#test)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](https://opensource.org/licenses/MIT)
 
 A gamified touch typing game where the student travels across a zoo map, one world at a time, learning the keyboard row by row. Every stage teaches a few new keys, and every world has its own animal companion.
 
-The game is written in Spanish with a full English translation, supports the Latin American Spanish, Spain Spanish and US English keyboard layouts, and keeps all progress on the player's own device with no account or backend.
+The game is written in Spanish with a full English translation, supports the Latin American Spanish, Spain Spanish and US English keyboard layouts, and keeps progress on the player's own device. Players can also sign in with Google to save their progress in the cloud and continue on any device.
 
 ---
 
@@ -125,6 +125,7 @@ typing-zoo/
 │   │   ├── CharacterSelectorBar.tsx
 │   │   ├── StatsView.tsx
 │   │   ├── SettingsDialog.tsx
+│   │   ├── AccountPanel.tsx     # Sign in with Google, inside the settings dialog
 │   │   └── LanguageSwitch.tsx
 │   ├── data/
 │   │   ├── curriculum.ts        # Worlds, stages and exercises (ES/EN)
@@ -135,6 +136,9 @@ typing-zoo/
 │   ├── utils/
 │   │   ├── gamification.ts      # Stars, XP, ranks, achievements, saved profile
 │   │   ├── gamification.test.ts
+│   │   ├── account.ts           # Guest or Google account, synced to Firestore
+│   │   ├── account.test.ts      # Accounts against a fake Firebase backend
+│   │   ├── profileMerge.ts      # Joins guest progress into an account
 │   │   ├── adaptive.ts          # Weak key analysis, Smart Drill, free practice
 │   │   ├── adaptive.test.ts
 │   │   ├── spriteEditor.ts      # Painting, fill, resize and code export for the editor
@@ -142,11 +146,14 @@ typing-zoo/
 │   │   ├── spriteSource.ts      # Writes an edited sprite back into its source file
 │   │   ├── spriteSource.test.ts
 │   │   └── sound.ts             # Web Audio key sounds
+│   ├── firebase/
+│   │   └── config.ts            # Firebase web settings (null = guest mode only)
 │   └── i18n/
 │       ├── index.ts
 │       └── translations.ts
 ├── .firebaserc                  # Links the repo to the typing-zoo-e6e40 Firebase project
 ├── firebase.json                # Firebase Hosting config for dist/ and its cache headers
+├── firestore.rules              # Each player can read and write only their own document
 ├── package.json
 ├── tsconfig.json
 └── vite.config.ts             # Vite build, Vitest settings and the dev-only sprite save endpoint
@@ -185,14 +192,14 @@ npm run preview
 
 ### Test
 
-Run the 172 unit tests once, or keep them running while you edit:
+Run the 185 unit tests once, or keep them running while you edit:
 
 ```bash
 npm test
 npm run test:watch
 ```
 
-They cover the game logic in `src/utils` (ranks, stage grading, achievements, the saved profile, the adaptive drills and the sprite editor) and the data in `src/data` (curriculum, keyboard layouts, animals and translations). They also check the page's search and preview tags, the icons and the search engine files, and that every sprite paints only colors from its palette, and that every animal is 16×16 with at most four colors. GitHub Actions runs them, together with the type check and the build, on every push and pull request.
+They cover the game logic in `src/utils` (ranks, stage grading, achievements, the saved profile, accounts and how guest progress joins an account, the adaptive drills and the sprite editor) and the data in `src/data` (curriculum, keyboard layouts, animals and translations). They also check the page's search and preview tags, the icons and the search engine files, and that every sprite paints only colors from its palette, and that every animal is 16×16 with at most four colors. GitHub Actions runs them, together with the type check and the build, on every push and pull request.
 
 ---
 
@@ -208,6 +215,17 @@ firebase deploy --only hosting
 ```
 
 The hashed files under `/assets` are cached for a year, and the page is revalidated on every visit.
+
+### Optional Firebase Accounts
+
+Guests keep their progress in `localStorage`. Signed-in players keep it in Firestore at `users/{uid}`, and on sign-in whatever they played as a guest is added to the account, keeping the best result of every stage. Signing out leaves the device as a fresh guest, with its settings. To turn accounts on:
+
+1. In the Firebase console, add a Web app to the project and paste its config into `src/firebase/config.ts`.
+2. Enable Google in Authentication > Sign-in method.
+3. Create the Firestore database and deploy the rules: `npx firebase-tools deploy --only firestore:rules`.
+4. Add `typing.josuetorressibaja.com` to Authentication > Settings > Authorized domains.
+
+While the config is `null`, the game runs in guest mode only and the Firebase SDK is left out of the build.
 
 ---
 
