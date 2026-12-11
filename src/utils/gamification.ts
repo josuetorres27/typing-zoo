@@ -261,43 +261,51 @@ export function loadProfile(): UserProfileState {
   if (typeof window === 'undefined') return createDefaultProfile();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_STORAGE_KEY);
-    const defaults = createDefaultProfile();
-    if (!raw) return defaults;
-    const parsed = JSON.parse(raw) as Partial<UserProfileState>;
-    const today = getTodayIso();
-
-    const resolvedUiLang = resolveInitialLanguage(
-      parsed.settings?.uiLanguage ?? defaults.settings.uiLanguage
-    );
-
-    const validAnimals: AnimalId[] = ANIMALS.map((a) => a.id);
-    const safeAnimal: AnimalId =
-      parsed.selectedAnimal && validAnimals.includes(parsed.selectedAnimal)
-        ? parsed.selectedAnimal
-        : 'turtle';
-
-    const merged: UserProfileState = {
-      ...defaults,
-      ...parsed,
-      selectedAnimal: safeAnimal,
-      completedOnboarding: Boolean(parsed.completedOnboarding),
-      seenTutorials: Array.isArray(parsed.seenTutorials) ? parsed.seenTutorials : [],
-      settings: {
-        ...defaults.settings,
-        ...(parsed.settings ?? {}),
-        uiLanguage: resolvedUiLang,
-      },
-    };
-
-    if (merged.todayDate !== today) {
-      merged.todayDate = today;
-      merged.todayTypedSeconds = 0;
-    }
-
-    return merged;
+    return normalizeProfile(raw ? (JSON.parse(raw) as Partial<UserProfileState>) : null);
   } catch {
     return createDefaultProfile();
   }
+}
+
+/** Fills in a saved profile (from this device or from an account) so every field is valid */
+export function normalizeProfile(parsed: Partial<UserProfileState> | null | undefined): UserProfileState {
+  const defaults = createDefaultProfile();
+  if (!parsed || typeof parsed !== 'object') return defaults;
+  const today = getTodayIso();
+
+  const resolvedUiLang = resolveInitialLanguage(
+    parsed.settings?.uiLanguage ?? defaults.settings.uiLanguage
+  );
+
+  const validAnimals: AnimalId[] = ANIMALS.map((a) => a.id);
+  const safeAnimal: AnimalId =
+    parsed.selectedAnimal && validAnimals.includes(parsed.selectedAnimal)
+      ? parsed.selectedAnimal
+      : 'turtle';
+
+  const merged: UserProfileState = {
+    ...defaults,
+    ...parsed,
+    selectedAnimal: safeAnimal,
+    completedOnboarding: Boolean(parsed.completedOnboarding),
+    seenTutorials: Array.isArray(parsed.seenTutorials) ? parsed.seenTutorials : [],
+    lessonProgress: parsed.lessonProgress && typeof parsed.lessonProgress === 'object' ? parsed.lessonProgress : {},
+    keyMetrics: parsed.keyMetrics && typeof parsed.keyMetrics === 'object' ? parsed.keyMetrics : {},
+    history: Array.isArray(parsed.history) ? parsed.history : [],
+    unlockedAchievements: Array.isArray(parsed.unlockedAchievements) ? parsed.unlockedAchievements : [],
+    settings: {
+      ...defaults.settings,
+      ...(parsed.settings ?? {}),
+      uiLanguage: resolvedUiLang,
+    },
+  };
+
+  if (merged.todayDate !== today) {
+    merged.todayDate = today;
+    merged.todayTypedSeconds = 0;
+  }
+
+  return merged;
 }
 
 export function saveProfile(state: UserProfileState): void {
